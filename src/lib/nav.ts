@@ -1,43 +1,17 @@
-export type NavLink = { title: string; href: string; children?: NavLink[] };
+export type NavLink = { title: string; href: string };
 
-export const mainMenu: NavLink[] = [
-  { title: "Home", href: "/" },
-  { title: "Catalog", href: "/category/all" },
-  {
-    title: "T-Shirts",
-    href: "/category/t-shirts",
-    children: [
-      { title: "CHR0M3 H34RTS T-shirt", href: "/category/chr0m3-h34rts-t-shirt" },
-      { title: "B4P3 T-shirt", href: "/category/b4p3-tee" },
-      { title: "3ssentials T-shirt", href: "/category/3ssentials-t-shirt-collection" },
-    ],
-  },
-  { title: "Shorts", href: "/category/shorts-collection" },
-  {
-    title: "Hoodies/Sweatshirts",
-    href: "/category/hoodies",
-    children: [
-      { title: "B4P3 Hoodies and Sweatshirts", href: "/category/b4p3-hoodies" },
-      { title: "3ssentials Hoodies and Sweatshirts", href: "/category/essentials-hoodies-and-sweatshirts" },
-    ],
-  },
-  { title: "Pants", href: "/category/pants-collectoin" },
-  { title: "Perfumes", href: "/category/luxury-perfumes" },
-  { title: "Links", href: "/category/links" },
-  { title: "Buy your website", href: "/build-your-website" },
+/** Brand collections, listed in the menu under the main categories. */
+export const brandCollections: NavLink[] = [
+  { title: "CHR0M3 H34RTS T-shirt", href: "/category/chr0m3-h34rts-t-shirt" },
+  { title: "B4P3 T-shirt", href: "/category/b4p3-tee" },
+  { title: "3ssentials T-shirt", href: "/category/3ssentials-t-shirt-collection" },
+  { title: "B4P3 Hoodies and Sweatshirts", href: "/category/b4p3-hoodies" },
+  { title: "3ssentials Hoodies and Sweatshirts", href: "/category/essentials-hoodies-and-sweatshirts" },
 ];
 
-export const footerShopMenu: NavLink[] = [
-  { title: "T-Shirts", href: "/category/t-shirts" },
-  { title: "Hoodies", href: "/category/hoodies" },
-  { title: "Jackets", href: "/category/jackets" },
-  { title: "Sneakers", href: "/category/sneakers" },
-  { title: "Accessories", href: "/category/accessories" },
-  { title: "Luxury Perfumes", href: "/category/luxury-perfumes" },
-];
-
-export const footerHelpMenu: NavLink[] = [
-  { title: "Search", href: "/search" },
+export const helpMenu: NavLink[] = [
   { title: "Contact", href: "/pages/contact" },
-  { title: "Privacy Policy", href: "/policies/privacy-policy" },
+  { title: "Privacy policy", href: "/policies/privacy-policy" },
+  { title: "Wishlist", href: "/pages/wishlist" },
+  { title: "Account", href: "/account" },
 ];

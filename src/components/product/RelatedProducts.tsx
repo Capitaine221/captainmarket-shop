@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import ProductCard from "@/components/ProductCard";
+import { toItem } from "@/storefront/catalog";
+import { Grid } from "@/storefront/ui";
 
 export default async function RelatedProducts({
   categoryId,
@@ -15,22 +16,18 @@ export default async function RelatedProducts({
     take: 4,
     include: {
       product: {
-        include: { images: { orderBy: { position: "asc" }, take: 2 }, variants: true },
+        include: { images: { orderBy: { position: "asc" } }, variants: true },
       },
     },
   });
 
-  const products = links.map((l) => l.product).filter((p) => p.status === "ACTIVE");
+  const products = links.map((l) => l.product).filter((p) => p.status === "ACTIVE" && !p.externalUrl);
   if (products.length === 0) return null;
 
   return (
-    <section className="max-w-[1600px] mx-auto px-4 md:px-8 py-16 border-t border-white/10">
-      <h2 className="font-heading text-2xl mb-8">You May Also Like</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-10">
-        {products.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
-      </div>
+    <section className="pdp-related">
+      <h2>You may also like</h2>
+      <Grid items={products.map(toItem)} />
     </section>
   );
 }

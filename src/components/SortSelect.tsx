@@ -24,7 +24,7 @@ export default function SortSelect() {
         else params.set("sort", e.target.value);
         router.push(`${pathname}?${params.toString()}`);
       }}
-      className="bg-ink border border-white/20 rounded-btn px-3 py-2 text-sm text-cream"
+      className="bg-ink border border-line rounded-btn px-3 py-2 text-sm text-cream"
     >
       {OPTIONS.map((o) => (
         <option key={o.value} value={o.value}>

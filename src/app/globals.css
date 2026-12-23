@@ -66,6 +66,8 @@ h1, h2, h3, h4, h5, h6 {
   color: #1a1400;
 }
 
+/* Component classes live in the components layer so Tailwind utilities (hidden, flex, ...) can override them. */
+@layer components {
 /* Primary call-to-action: warm gold gradient, lifts on hover. */
 .btn-primary {
   display: inline-flex;
@@ -141,6 +143,7 @@ h1, h2, h3, h4, h5, h6 {
   height: 2px;
   border-radius: 2px;
   background: var(--color-gold);
+}
 }
 
 ::-webkit-scrollbar {

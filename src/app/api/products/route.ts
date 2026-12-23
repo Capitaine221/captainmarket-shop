@@ -10,7 +10,7 @@ export async function GET(request: Request) {
 
   const products = await prisma.product.findMany({
     where: { slug: { in: slugs }, status: "ACTIVE" },
-    include: { images: { orderBy: { position: "asc" }, take: 2 }, variants: true },
+    include: { images: { orderBy: { position: "asc" } }, variants: true },
   });
 
   return NextResponse.json({ products });

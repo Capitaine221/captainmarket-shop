@@ -1,0 +1,24 @@
+/* Pop-ups: a promotion takes the centre, a site update stays in the corner. */
+.pop-card { position: relative; background: #eef1ec; color: #0d1713; font-family: var(--f-sans), sans-serif; overflow-wrap: anywhere; }
+.pop-card h2 { font-family: var(--f-serif), serif; font-weight: 400; letter-spacing: -.015em; line-height: 1.08; text-wrap: balance; }
+.pop-text { white-space: pre-line; line-height: 1.55; }
+.pop-x { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+.pop-go { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 30px; font-weight: 600; transition: opacity .25s; } .pop-go:hover { opacity: .86; }
+.pop-card :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.pop-card[data-kind="PROMO"] { padding: 72px clamp(24px, 6vw, 56px) 52px; text-align: center; }
+.pop-card[data-kind="PROMO"] h2 { font-size: clamp(2.1rem, 6vw, 3.1rem); }
+.pop-card[data-kind="PROMO"] .pop-text { margin: 18px auto 0; max-width: 32em; font-size: 17px; color: #33413a; }
+.pop-card[data-kind="PROMO"] .pop-go { margin-top: 30px; background: #0d1713; color: #eef1ec; }
+
+.pop-card[data-kind="UPDATE"] { padding: 22px 60px 24px 24px; background: #1b2b24; color: #eef1ec; }
+.pop-card[data-kind="UPDATE"] .pop-tag { font-size: 14px; color: #b9c4bc; margin-bottom: 8px; }
+.pop-card[data-kind="UPDATE"] h2 { font-size: 1.5rem; }
+.pop-card[data-kind="UPDATE"] .pop-text { margin-top: 8px; font-size: 16px; color: #d3dbd4; }
+.pop-card[data-kind="UPDATE"] .pop-go { min-height: 44px; margin-top: 8px; padding: 0; text-decoration: underline; text-underline-offset: 5px; }
+
+dialog.pop { margin: auto; padding: 0; border: 0; width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; background: none; animation: pop-in .45s cubic-bezier(.2, 0, .1, 1); }
+dialog.pop::backdrop { background: #0d1713b3; }
+.pop-corner { position: fixed; z-index: 40; right: 16px; bottom: 16px; width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid #eef1ec33; animation: pop-in .45s cubic-bezier(.2, 0, .1, 1); }
+@keyframes pop-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { dialog.pop, .pop-corner { animation: none; } }

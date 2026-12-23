@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 const COOKIE_NAME = "admin_session";
 
@@ -41,4 +42,12 @@ export async function isAdminAuthenticated() {
   } catch {
     return false;
   }
+}
+
+/**
+ * Must be the first call of every admin server action: actions are reachable by direct POST
+ * requests, so the /admin matcher in src/proxy.ts is not enough to protect them.
+ */
+export async function requireAdmin() {
+  if (!(await isAdminAuthenticated())) redirect("/admin/login");
 }

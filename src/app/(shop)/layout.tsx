@@ -1,16 +1,26 @@
-import AnnouncementBar from "@/components/AnnouncementBar";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import type { Metadata } from "next";
 import CartDrawer from "@/components/CartDrawer";
+import { sans, serif } from "@/storefront/fonts";
+import Popups from "@/storefront/Popups";
+import Shell from "@/storefront/Shell";
+import { getPopups, getStore } from "@/storefront/store";
+import "@/storefront/velours.css";
 
-export default function ShopLayout({ children }: { children: React.ReactNode }) {
+export const metadata: Metadata = {
+  title: "CaptainMarket",
+  description: "Clothing and fragrance, chosen with care. Insured shipping worldwide.",
+};
+
+// Menus follow the catalog, so static pages refresh on their own every few minutes.
+export const revalidate = 300;
+
+export default async function ShopLayout({ children }: { children: React.ReactNode }) {
+  const [{ cats }, popups] = await Promise.all([getStore(), getPopups()]);
   return (
-    <>
-      <AnnouncementBar />
-      <Header />
-      <main className="flex-1">{children}</main>
-      <Footer />
+    <div lang="en" className={`velours ${serif.variable} ${sans.variable}`}>
+      <Shell cats={cats}>{children}</Shell>
       <CartDrawer />
-    </>
+      <Popups items={popups} />
+    </div>
   );
 }

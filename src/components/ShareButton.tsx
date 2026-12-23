@@ -17,7 +17,7 @@ export default function ShareButton() {
           // clipboard unavailable, ignore
         }
       }}
-      className="flex items-center gap-2 text-sm text-cream/60 hover:text-cream mt-6"
+      className="flex items-center gap-2 min-h-11 text-cream/80 hover:text-cream mt-6"
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-4 h-4">
         <circle cx="18" cy="5" r="2.5" />

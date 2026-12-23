@@ -11,13 +11,13 @@ export default function CheckoutSuccessPage() {
   }, [clear]);
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-24 text-center">
-      <h1 className="text-2xl font-bold mb-3">Merci pour ta commande !</h1>
-      <p className="text-neutral-500 mb-8">
-        Ton paiement a été confirmé. Tu recevras bientôt un courriel de confirmation.
+    <div className="plain max-w-3xl">
+      <h1 className="plain-h">Thank you for your order</h1>
+      <p className="text-cream/80 mb-8">
+        Your payment is confirmed. A confirmation email is on its way.
       </p>
-      <Link href="/" className="underline">
-        Retour à la boutique
+      <Link href="/" className="underline underline-offset-4">
+        Back to the shop
       </Link>
     </div>
   );

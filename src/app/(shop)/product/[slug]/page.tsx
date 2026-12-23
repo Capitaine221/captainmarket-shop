@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Tabs from "@/components/product/Tabs";
-import TrustBadges from "@/components/TrustBadges";
 import RelatedProducts from "@/components/product/RelatedProducts";
+import { CATS, cleanTitle } from "@/storefront/catalog";
 import ShareButton from "@/components/ShareButton";
 import ProductInteractive from "./ProductInteractive";
 
@@ -13,17 +13,20 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     include: {
       images: { orderBy: { position: "asc" } },
       variants: true,
-      categories: { take: 1 },
+      categories: { include: { category: { select: { slug: true } } } },
     },
   });
   if (!product || product.status !== "ACTIVE") notFound();
 
+  const slugs = product.categories.map((c) => c.category.slug);
+  const cat = CATS.find((c) => slugs.includes(c.slug))?.key ?? "tees";
+
   return (
-    <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-10">
+    <div className="pdp">
       <ProductInteractive
         productId={product.id}
         productSlug={product.slug}
-        title={product.title}
+        title={cleanTitle(product.title)}
         vendor={product.vendor}
         images={product.images}
         variants={product.variants}
@@ -31,11 +34,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         externalUrl={product.externalUrl}
       />
 
-      <div className="md:grid md:grid-cols-2 md:gap-12">
-        <div />
+      <div className="pdp-more">
         <div>
           {product.description && (
-            <div className="mt-2 text-sm text-cream/60 whitespace-pre-line leading-relaxed">
+            <div className="mt-2 text-cream/80 whitespace-pre-line leading-relaxed">
               {product.description}
             </div>
           )}
@@ -45,11 +47,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
       </div>
 
-      <div className="mt-12">
-        <TrustBadges />
-      </div>
-
-      <RelatedProducts categoryId={product.categories[0]?.categoryId ?? null} excludeProductId={product.id} />
+      <RelatedProducts categoryId={(product.categories.find((c) => c.category.slug === CATS.find((k) => k.key === cat)?.slug) ?? product.categories[0])?.categoryId ?? null} excludeProductId={product.id} />
     </div>
   );
 }

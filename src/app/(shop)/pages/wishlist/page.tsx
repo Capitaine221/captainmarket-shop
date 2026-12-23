@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useWishlist } from "@/lib/wishlist";
-import ProductCard from "@/components/ProductCard";
+import { toItem } from "@/storefront/catalog";
+import { Grid } from "@/storefront/ui";
 
 type CardProduct = {
   id: string;
@@ -23,7 +24,7 @@ type CardProduct = {
 
 export default function WishlistPage() {
   const slugs = useWishlist((s) => s.productSlugs);
-  const [products, setProducts] = useState<CardProduct[]>([]);
+  const [products, setProducts] = useState<CardProduct[] | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -36,28 +37,27 @@ export default function WishlistPage() {
     }
     fetch(`/api/products?slugs=${encodeURIComponent(slugs.join(","))}`)
       .then((res) => res.json())
-      .then((data) => setProducts(data.products ?? []));
+      .then((data) => setProducts(data.products ?? []))
+      .catch(() => setProducts([]));
   }, [mounted, slugs]);
 
   if (!mounted) return null;
 
   return (
-    <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-14">
-      <h1 className="font-heading text-2xl md:text-3xl mb-8">Wishlist</h1>
+    <div className="plain">
+      <h1 className="plain-h">Wishlist</h1>
 
-      {products.length === 0 ? (
-        <div className="text-center py-16">
-          <p className="text-cream/50 mb-4">Your wishlist is empty.</p>
-          <Link href="/category/all" className="text-gold hover:underline text-sm">
+      {!products ? (
+        <p role="status">Loading your pieces…</p>
+      ) : products.length === 0 ? (
+        <div className="py-4">
+          <p className="text-cream/70 mb-4">Your wishlist is empty.</p>
+          <Link href="/category/all" className="underline underline-offset-4">
             Browse products
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-10">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
+        <Grid items={products.map(toItem)} />
       )}
     </div>
   );

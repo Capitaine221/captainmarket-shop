@@ -23,17 +23,18 @@ export default function Tabs() {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <div className="border-t border-white/10 mt-8">
+    <div className="border-t border-line mt-8">
       {TABS.map((tab, i) => (
-        <div key={tab.heading} className="border-b border-white/10">
+        <div key={tab.heading} className="border-b border-line">
           <button
+            aria-expanded={open === i}
             onClick={() => setOpen(open === i ? null : i)}
             className="w-full flex items-center justify-between py-4 text-left"
           >
-            <span className="text-sm font-medium">{tab.heading}</span>
-            <span className={`text-cream/50 transition-transform ${open === i ? "rotate-45" : ""}`}>+</span>
+            <span className="font-medium">{tab.heading}</span>
+            <span className={`text-cream/70 transition-transform ${open === i ? "rotate-45" : ""}`}>+</span>
           </button>
-          {open === i && <p className="text-sm text-cream/60 pb-5 pr-8">{tab.content}</p>}
+          {open === i && <p className="text-cream/80 pb-5 pr-8">{tab.content}</p>}
         </div>
       ))}
     </div>

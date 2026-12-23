@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/lib/cart";
 import { effectivePriceCents, formatCents } from "@/lib/money";
+import { cutout } from "@/storefront/catalog";
 import WishlistButton from "@/components/WishlistButton";
 
 type Variant = {
@@ -116,34 +117,32 @@ export default function ProductInteractive({
   }
 
   return (
-    <div className="grid md:grid-cols-2 gap-12">
+    <div className="pdp-main">
       {/* Gallery */}
-      <div className="flex gap-3">
+      <div className="pdp-gallery">
         {galleryImages.length > 1 && (
-          <div className="hidden sm:flex flex-col gap-3 w-16 shrink-0 max-h-[560px] overflow-y-auto">
+          <div className="pdp-thumbs">
             {galleryImages.map((img, i) => (
               <button
                 key={img.url + i}
                 onClick={() => setActiveImageUrl(img.url)}
-                className={`relative aspect-square rounded-md overflow-hidden border shrink-0 transition-colors ${
-                  activeIndex === i ? "border-gold" : "border-white/10 opacity-70 hover:opacity-100"
-                }`}
+                aria-pressed={activeIndex === i}
               >
-                <Image src={img.url} alt={`${title} ${i + 1}`} fill className="object-cover" />
+                <Image src={cutout(img.url).src} alt={`${title}, view ${i + 1}`} fill sizes="80px" className="object-contain" />
               </button>
             ))}
           </div>
         )}
-        <div className="flex-1 relative aspect-square rounded-card overflow-hidden bg-ink-2">
+        <div className="pdp-stage">
           {galleryImages.length > 0 && activeImageUrl && (
-            <Image src={activeImageUrl} alt={title} fill priority className="object-contain" />
+            <Image key={activeImageUrl} src={cutout(activeImageUrl).src} alt={title} fill priority sizes="(min-width: 900px) 55vw, 100vw" className={cutout(activeImageUrl).cut ? "pdp-cut" : "pdp-photo"} />
           )}
           {galleryImages.length > 1 && (
             <>
               <button
                 onClick={() => goToImage(-1)}
-                aria-label="Image précédente"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-ink/70 backdrop-blur flex items-center justify-center hover:bg-ink text-cream"
+                aria-label="Previous image"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-ink/70 backdrop-blur flex items-center justify-center hover:bg-ink text-cream"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-5 h-5">
                   <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -151,8 +150,8 @@ export default function ProductInteractive({
               </button>
               <button
                 onClick={() => goToImage(1)}
-                aria-label="Image suivante"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-ink/70 backdrop-blur flex items-center justify-center hover:bg-ink text-cream"
+                aria-label="Next image"
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-ink/70 backdrop-blur flex items-center justify-center hover:bg-ink text-cream"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-5 h-5">
                   <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
@@ -164,16 +163,16 @@ export default function ProductInteractive({
       </div>
 
       {/* Info + options */}
-      <div>
-        {vendor && <p className="text-xs uppercase tracking-wide text-cream/40 mb-2">{vendor}</p>}
-        <h1 className="font-heading text-2xl md:text-3xl mb-4">{title}</h1>
+      <div className="pdp-info">
+        {vendor && vendor.toLowerCase() !== "captainmarket" && <p className="text-sm text-cream/80 mb-2">{vendor}</p>}
+        <h1 className="mb-4">{title}</h1>
 
         <div className="flex items-center gap-3 mb-6">
           {matchedVariant?.onSale && matchedVariant.salePriceCents != null ? (
             <>
-              <span className="text-lg text-cream/40 line-through font-heading">{formatCents(matchedVariant.priceCents)}</span>
+              <span className="text-lg text-cream/70 line-through font-heading">{formatCents(matchedVariant.priceCents)}</span>
               <span className="text-2xl font-heading text-gold">{formatCents(matchedVariant.salePriceCents)}</span>
-              <span className="bg-gold text-ink text-[10px] uppercase tracking-wide px-2 py-1 rounded font-semibold">
+              <span className="bg-gold text-ink text-sm px-2 py-0.5">
                 Sale
               </span>
             </>
@@ -184,7 +183,7 @@ export default function ProductInteractive({
 
         {optionGroups.map((group) => (
           <div key={group.name} className="mb-6">
-            <p className="text-xs uppercase tracking-wide text-cream/50 mb-2">{group.name}</p>
+            <p className="text-sm text-cream/80 mb-2">{group.name}</p>
             <div className="flex flex-wrap gap-2">
               {group.values.map((value) => {
                 const isSelected = selected[group.index] === value;
@@ -196,7 +195,7 @@ export default function ProductInteractive({
                     disabled={!available}
                     onClick={() => selectOption(group.index, value)}
                     className={`px-4 py-2 text-sm rounded-btn border transition-colors ${
-                      isSelected ? "border-gold text-gold" : "border-white/20 text-cream/80 hover:border-white/40"
+                      isSelected ? "border-cream bg-cream text-ink" : "border-line text-cream hover:border-cream"
                     } ${!available ? "opacity-30 line-through cursor-not-allowed" : ""}`}
                   >
                     {value}
@@ -209,13 +208,13 @@ export default function ProductInteractive({
 
         {!externalUrl && (
           <div className="flex items-center gap-3 mb-6">
-            <span className="text-xs uppercase tracking-wide text-cream/50">Quantity</span>
-            <div className="flex items-center border border-white/20 rounded-btn">
-              <button type="button" className="w-9 h-9 text-cream/80" onClick={() => setQuantity((q) => Math.max(1, q - 1))}>
+            <span className="text-sm text-cream/80">Quantity</span>
+            <div className="flex items-center border border-line rounded-btn">
+              <button type="button" aria-label="One less" className="w-9 h-9 text-cream/80" onClick={() => setQuantity((q) => Math.max(1, q - 1))}>
                 −
               </button>
               <span className="w-10 text-center text-sm">{quantity}</span>
-              <button type="button" className="w-9 h-9 text-cream/80" onClick={() => setQuantity((q) => q + 1)}>
+              <button type="button" aria-label="One more" className="w-9 h-9 text-cream/80" onClick={() => setQuantity((q) => q + 1)}>
                 +
               </button>
             </div>
@@ -251,10 +250,10 @@ export default function ProductInteractive({
               }}
               className="btn-primary flex-1 py-3.5 text-sm font-semibold disabled:opacity-40"
             >
-              {outOfStock ? "Sold out" : "Add to cart"}
+              {outOfStock ? "Sold out" : "Add to bag"}
             </button>
           )}
-          <WishlistButton slug={productSlug} className="w-12 h-12 shrink-0 !rounded-btn border border-white/20 !bg-transparent" />
+          <WishlistButton slug={productSlug} className="w-12 h-12 shrink-0 !rounded-btn border border-line !bg-transparent" />
         </div>
       </div>
     </div>

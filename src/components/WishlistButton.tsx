@@ -19,7 +19,7 @@ export default function WishlistButton({
   return (
     <button
       type="button"
-      aria-label={isSaved ? "Retirer de la wishlist" : "Ajouter à la wishlist"}
+      aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"}
       aria-pressed={isSaved}
       onClick={(e) => {
         e.preventDefault();
