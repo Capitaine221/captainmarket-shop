@@ -1,7 +1,21 @@
 import Link from "next/link";
+import { prisma } from "@/lib/prisma";
 import { logoutAction } from "../actions";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+// The unread count must be current, so no admin page is prerendered.
+export const dynamic = "force-dynamic";
+
+async function countUnread() {
+  try {
+    return await prisma.contactMessage.count({ where: { read: false } });
+  } catch (err) {
+    console.error("Unread messages could not be counted:", err);
+    return 0;
+  }
+}
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const unread = await countUnread();
   return (
     <div className="min-h-screen bg-neutral-100 text-neutral-900">
       <div className="flex">
@@ -22,6 +36,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
             <Link href="/admin/categories" className="px-3 py-2 rounded hover:bg-neutral-800">
               Catégories
+            </Link>
+            <Link href="/admin/messages" className="px-3 py-2 rounded hover:bg-neutral-800 flex items-center justify-between">
+              Messages
+              {unread > 0 && (
+                <span className="min-w-5 px-1.5 rounded-full bg-red-600 text-xs leading-5 text-center">
+                  {unread}
+                  <span className="sr-only"> non lus</span>
+                </span>
+              )}
             </Link>
             <Link href="/admin/popups" className="px-3 py-2 rounded hover:bg-neutral-800">
               Pop-up
