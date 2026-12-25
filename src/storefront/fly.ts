@@ -1,4 +1,8 @@
-const FLIGHT_MS = 700;
+const FLIGHT_MS = 1200;
+/** Share of the flight spent lifting the picture off the page before it leaves. */
+const LIFT = 0.2;
+/** Share of the flight at which the picture reaches the basket and starts to fade. */
+const LAND = 0.9;
 
 /** The picture the shopper is looking at: the card's visible slide, or the product page's main photo. */
 function visiblePicture(from: Element) {
@@ -14,7 +18,7 @@ export function flyToBasket(from: Element, done: () => void) {
 
   const start = picture.getBoundingClientRect();
   const end = basket.getBoundingClientRect();
-  const size = Math.min(start.width, start.height, 320);
+  const size = Math.min(start.width, start.height, 380);
   const x = start.left + start.width / 2;
   const y = start.top + start.height / 2;
   const dx = end.left + end.width / 2 - x;
@@ -28,23 +32,28 @@ export function flyToBasket(from: Element, done: () => void) {
   const up = document.createElement("img");
   up.src = picture.currentSrc || picture.src;
   up.alt = "";
-  up.style.cssText = "width:100%;height:100%;object-fit:contain";
+  up.style.cssText = "width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 18px rgb(13 23 19 / .45))";
   across.append(up);
   document.body.append(across);
 
   const timing = { duration: FLIGHT_MS, fill: "forwards" } as const;
-  across.animate({ transform: ["none", `translateX(${dx}px)`] }, { ...timing, easing: "cubic-bezier(.4, 0, .7, .8)" });
+  across.animate(
+    [{ transform: "none" }, { transform: "none", offset: LIFT, easing: "cubic-bezier(.45, 0, .7, .85)" }, { transform: `translateX(${dx}px)`, offset: LAND }, { transform: `translateX(${dx}px)` }],
+    timing,
+  );
   const flight = up.animate(
     [
-      { transform: "none", opacity: 1 },
-      { opacity: 1, offset: 0.8 },
-      { transform: `translateY(${dy}px) scale(${24 / size})`, opacity: 0.2 },
+      { transform: "none", easing: "ease-out" },
+      { transform: "translateY(-14px) scale(1.08)", offset: LIFT, easing: "cubic-bezier(.45, .05, .55, 1)" },
+      { transform: `translateY(${dy}px) scale(${56 / size})`, opacity: 1, offset: LAND },
+      { transform: `translateY(${dy}px) scale(${20 / size})`, opacity: 0 },
     ],
-    { ...timing, easing: "cubic-bezier(.45, .1, .5, 1)" },
+    timing,
   );
   flight.finished.catch(() => {}).then(() => {
     across.remove();
-    basket.querySelector("svg")?.animate({ transform: ["scale(1)", "scale(1.25)", "scale(1)"] }, { duration: 300, easing: "ease-out" });
-    done();
+    basket.querySelector("svg")?.animate({ transform: ["scale(1)", "scale(1.6)", "scale(.9)", "scale(1)"] }, { duration: 450, easing: "ease-out" });
+    // Leave the basket's bounce in view before the bag panel covers it.
+    setTimeout(done, 250);
   });
 }
