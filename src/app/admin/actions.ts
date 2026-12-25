@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/money";
-import { createAdminSession, destroyAdminSession } from "@/lib/auth";
+import { createAdminSession, destroyAdminSession, requireAdmin } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { safeCompare } from "@/lib/safeCompare";
 
@@ -74,6 +74,7 @@ export async function logoutAction() {
 // ---------- Categories ----------
 
 export async function createCategory(formData: FormData) {
+  await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   if (!name) throw new Error("Le nom est requis.");
   const description = String(formData.get("description") ?? "").trim() || null;
@@ -91,6 +92,7 @@ export async function createCategory(formData: FormData) {
 }
 
 export async function updateCategory(id: string, formData: FormData) {
+  await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim() || null;
   const imageUrl = String(formData.get("imageUrl") ?? "").trim() || null;
@@ -104,6 +106,7 @@ export async function updateCategory(id: string, formData: FormData) {
 }
 
 export async function deleteCategory(id: string) {
+  await requireAdmin();
   await prisma.category.delete({ where: { id } });
   revalidatePath("/admin/categories");
   revalidatePath("/");
@@ -162,6 +165,7 @@ function parseImagesFromForm(formData: FormData): string[] {
 }
 
 export async function createProduct(formData: FormData) {
+  await requireAdmin();
   const title = String(formData.get("title") ?? "").trim();
   if (!title) throw new Error("Le titre est requis.");
   const description = String(formData.get("description") ?? "").trim() || null;
@@ -198,6 +202,7 @@ export async function createProduct(formData: FormData) {
 }
 
 export async function updateProduct(id: string, formData: FormData) {
+  await requireAdmin();
   const title = String(formData.get("title") ?? "").trim();
   if (!title) throw new Error("Le titre est requis.");
   const description = String(formData.get("description") ?? "").trim() || null;
@@ -267,6 +272,7 @@ export async function updateProduct(id: string, formData: FormData) {
 }
 
 export async function deleteProduct(id: string) {
+  await requireAdmin();
   await prisma.product.delete({ where: { id } });
   revalidatePath("/admin/products");
   revalidatePath("/admin/links");
@@ -292,6 +298,7 @@ function parseSaleFromForm(formData: FormData) {
 }
 
 export async function createLinkProduct(formData: FormData) {
+  await requireAdmin();
   const title = String(formData.get("title") ?? "").trim();
   if (!title) throw new Error("Le titre est requis.");
   const description = String(formData.get("description") ?? "").trim() || null;
@@ -328,6 +335,7 @@ export async function createLinkProduct(formData: FormData) {
 }
 
 export async function updateLinkProduct(id: string, formData: FormData) {
+  await requireAdmin();
   const title = String(formData.get("title") ?? "").trim();
   if (!title) throw new Error("Le titre est requis.");
   const description = String(formData.get("description") ?? "").trim() || null;
@@ -374,6 +382,7 @@ function parsePriceRangeFromForm(formData: FormData) {
 }
 
 export async function createWebsitePackage(formData: FormData) {
+  await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   if (!name) throw new Error("Le nom est requis.");
   const description = String(formData.get("description") ?? "").trim() || null;
@@ -393,6 +402,7 @@ export async function createWebsitePackage(formData: FormData) {
 }
 
 export async function updateWebsitePackage(id: string, formData: FormData) {
+  await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   if (!name) throw new Error("Le nom est requis.");
   const description = String(formData.get("description") ?? "").trim() || null;
@@ -410,12 +420,14 @@ export async function updateWebsitePackage(id: string, formData: FormData) {
 }
 
 export async function deleteWebsitePackage(id: string) {
+  await requireAdmin();
   await prisma.websitePackage.delete({ where: { id } });
   revalidatePath("/admin/build-your-website");
   revalidatePath("/build-your-website");
 }
 
 export async function moveWebsitePackage(id: string, direction: "up" | "down") {
+  await requireAdmin();
   const packages = await prisma.websitePackage.findMany({ orderBy: { position: "asc" } });
   const index = packages.findIndex((p) => p.id === id);
   const targetIndex = direction === "up" ? index - 1 : index + 1;
