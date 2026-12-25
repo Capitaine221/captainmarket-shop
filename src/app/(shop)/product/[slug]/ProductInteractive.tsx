@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/lib/cart";
 import { effectivePriceCents, formatCents } from "@/lib/money";
@@ -22,6 +22,9 @@ type Variant = {
 };
 
 type ProductImg = { url: string };
+
+/** Height of the shop header, which stays at the top of the product page. */
+const HEADER_PX = 64;
 
 function variantOptionValue(v: Variant, index: number) {
   return index === 0 ? v.option1Value : index === 1 ? v.option2Value : v.option3Value;
@@ -111,6 +114,37 @@ export default function ProductInteractive({
       });
     });
   }
+
+  function addToBag(from: Element) {
+    if (!matchedVariant) return;
+    addItem(
+      {
+        variantId: matchedVariant.id,
+        productId,
+        productSlug,
+        title,
+        variantTitle: matchedVariant.title,
+        priceCents: effectivePriceCents(matchedVariant),
+        imageUrl: matchedVariant.imageUrl ?? images[0]?.url ?? null,
+      },
+      quantity
+    );
+    flyToBasket(from, openDrawer);
+  }
+
+  // The bottom bar takes over once the main button has scrolled away under the header.
+  const addButton = useRef<HTMLButtonElement>(null);
+  const [scrolledPast, setScrolledPast] = useState(false);
+  useEffect(() => {
+    const button = addButton.current;
+    if (!button) return;
+    const io = new IntersectionObserver(([e]) => setScrolledPast(!e.isIntersecting && e.boundingClientRect.top < HEADER_PX), {
+      rootMargin: `-${HEADER_PX}px 0px 0px`,
+    });
+    io.observe(button);
+    return () => io.disconnect();
+  }, []);
+  const stickyImage = activeImageUrl ?? images[0]?.url;
 
   function goToImage(delta: number) {
     if (galleryImages.length === 0) return;
@@ -235,22 +269,8 @@ export default function ProductInteractive({
           ) : (
             <button
               disabled={outOfStock}
-              onClick={(e) => {
-                if (!matchedVariant) return;
-                addItem(
-                  {
-                    variantId: matchedVariant.id,
-                    productId,
-                    productSlug,
-                    title,
-                    variantTitle: matchedVariant.title,
-                    priceCents: effectivePriceCents(matchedVariant),
-                    imageUrl: matchedVariant.imageUrl ?? images[0]?.url ?? null,
-                  },
-                  quantity
-                );
-                flyToBasket(e.currentTarget, openDrawer);
-              }}
+              ref={addButton}
+              onClick={(e) => addToBag(e.currentTarget)}
               className="btn-primary flex-1 py-3.5 text-sm font-semibold disabled:opacity-40"
             >
               {outOfStock ? "Sold out" : "Add to bag"}
@@ -259,6 +279,27 @@ export default function ProductInteractive({
           <WishlistButton slug={productSlug} className="w-12 h-12 shrink-0 !rounded-btn border border-line !bg-transparent" />
         </div>
       </div>
+
+      {!externalUrl && !outOfStock && matchedVariant && (
+        <div className="pdp-stick" data-on={scrolledPast} inert={!scrolledPast} role="region" aria-label="Add this product to your bag">
+          {stickyImage && (
+            <span className="pdp-stick-pic">
+              <Image src={cutout(stickyImage).src} alt="" fill sizes="200px" />
+            </span>
+          )}
+          <p>
+            <span className="pdp-stick-name">{title}</span>
+            <span>
+              {formatCents(effectivePriceCents(matchedVariant))}
+              {activeOptionNames.map((name, i) => selected[i] && ` · ${name} ${selected[i]}`)}
+              {quantity > 1 && ` × ${quantity}`}
+            </span>
+          </p>
+          <button type="button" className="btn-primary" onClick={(e) => addToBag(e.currentTarget)}>
+            Add to bag
+          </button>
+        </div>
+      )}
     </div>
   );
 }

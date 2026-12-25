@@ -82,6 +82,15 @@ html:has(dialog[open]) { overflow: hidden; }
 .pdp-more { max-width: 720px; margin-top: 40px; } .pdp-related { padding-top: 88px; } .pdp-related h2 { font-size: clamp(2rem, 4vw, 3.6rem); margin-bottom: 28px; }
 @media (min-width: 900px) { .pdp-main { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); } .pdp-info { position: sticky; top: 92px; align-self: start; } .pdp-stage { max-height: calc(100svh - 190px); width: 100%; } }
 
+/* Add to bag, following along once the main button is out of sight */
+.pdp-stick { --btn-bg: #eef1ec; --btn-fg: #0d1713; position: fixed; z-index: 30; inset: auto 0 0; display: flex; align-items: center; gap: 14px; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: #0d1713; color: #eef1ec; border-top: 1px solid #eef1ec33; transform: translateY(100%); visibility: hidden; transition: transform .35s var(--ease), visibility .35s; }
+.pdp-stick[data-on="true"] { transform: none; visibility: visible; }
+.pdp-stick-pic { position: relative; flex: none; width: 56px; height: 56px; background: #a7b7aa; } .pdp-stick-pic img { object-fit: contain; padding: 4px; }
+.pdp-stick p { min-width: 0; flex: 1; } .pdp-stick p span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pdp-stick-name { font-weight: 600; }
+.pdp-stick .btn-primary { flex: none; min-height: 50px; padding: 0 clamp(20px, 4vw, 52px); }
+.velours:has(.pdp-stick) .v-foot { padding-bottom: 112px; }
+body:has(.pdp-stick[data-on="true"]) .pop-corner { bottom: 96px; }
+
 /* Plain pages: bag, search, wishlist, help */
 .plain { padding: clamp(48px, 6vw, 88px) var(--gut) 96px; } .velours .plain-h { font-size: clamp(2.6rem, 6vw, 5rem); margin-bottom: 28px; }
 

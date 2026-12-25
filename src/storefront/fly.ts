@@ -4,9 +4,9 @@ const LIFT = 0.2;
 /** Share of the flight at which the picture reaches the basket and starts to fade. */
 const LAND = 0.9;
 
-/** The picture the shopper is looking at: the card's visible slide, or the product page's main photo. */
+/** The picture the shopper is looking at: the card's visible slide, the bottom bar's thumbnail, or the product page's main photo. */
 function visiblePicture(from: Element) {
-  const frame = from.closest(".g-pic") ?? from.closest(".pdp-main")?.querySelector(".pdp-stage");
+  const frame = from.closest(".g-pic, .pdp-stick") ?? from.closest(".pdp-main")?.querySelector(".pdp-stage");
   return [...(frame?.querySelectorAll("img") ?? [])].find((img) => img.naturalWidth > 0 && Number(getComputedStyle(img).opacity) > 0.5);
 }
 
@@ -18,9 +18,13 @@ export function flyToBasket(from: Element, done: () => void) {
 
   const start = picture.getBoundingClientRect();
   const end = basket.getBoundingClientRect();
-  const size = Math.min(start.width, start.height, 380);
+  const shown = Math.min(start.width, start.height);
+  // Small thumbnails grow as they lift, so the flight stays easy to follow.
+  const size = Math.min(Math.max(shown, 180), 380);
   const x = start.left + start.width / 2;
   const y = start.top + start.height / 2;
+  // Near the left edge, drift inwards while lifting so nothing is cut off.
+  const drift = Math.max(0, size * 0.54 + 8 - x);
   const dx = end.left + end.width / 2 - x;
   // On the home page the header scrolls away: aim for the top edge, where the bag panel opens.
   const dy = Math.max(end.top + end.height / 2, 24) - y;
@@ -38,13 +42,13 @@ export function flyToBasket(from: Element, done: () => void) {
 
   const timing = { duration: FLIGHT_MS, fill: "forwards" } as const;
   across.animate(
-    [{ transform: "none" }, { transform: "none", offset: LIFT, easing: "cubic-bezier(.45, 0, .7, .85)" }, { transform: `translateX(${dx}px)`, offset: LAND }, { transform: `translateX(${dx}px)` }],
+    [{ transform: "none" }, { transform: `translateX(${drift}px)`, offset: LIFT, easing: "cubic-bezier(.45, 0, .7, .85)" }, { transform: `translateX(${dx}px)`, offset: LAND }, { transform: `translateX(${dx}px)` }],
     timing,
   );
   const flight = up.animate(
     [
-      { transform: "none", easing: "ease-out" },
-      { transform: "translateY(-14px) scale(1.08)", offset: LIFT, easing: "cubic-bezier(.45, .05, .55, 1)" },
+      { transform: `scale(${Math.min(shown / size, 1)})`, easing: "ease-out" },
+      { transform: `translateY(${shown < size ? -size / 2 : -14}px) scale(1.08)`, offset: LIFT, easing: "cubic-bezier(.45, .05, .55, 1)" },
       { transform: `translateY(${dy}px) scale(${56 / size})`, opacity: 1, offset: LAND },
       { transform: `translateY(${dy}px) scale(${20 / size})`, opacity: 0 },
     ],
