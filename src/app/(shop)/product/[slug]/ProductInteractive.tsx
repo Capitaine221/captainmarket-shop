@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useCart } from "@/lib/cart";
 import { effectivePriceCents, formatCents } from "@/lib/money";
 import { cutout } from "@/storefront/catalog";
+import { flyToBasket } from "@/storefront/fly";
 import WishlistButton from "@/components/WishlistButton";
 
 type Variant = {
@@ -58,6 +59,7 @@ export default function ProductInteractive({
   );
   const [quantity, setQuantity] = useState(1);
   const addItem = useCart((s) => s.addItem);
+  const openDrawer = useCart((s) => s.openDrawer);
 
   const optionGroups = useMemo(() => {
     return activeOptionNames.map((name, i) => {
@@ -233,7 +235,7 @@ export default function ProductInteractive({
           ) : (
             <button
               disabled={outOfStock}
-              onClick={() => {
+              onClick={(e) => {
                 if (!matchedVariant) return;
                 addItem(
                   {
@@ -247,6 +249,7 @@ export default function ProductInteractive({
                   },
                   quantity
                 );
+                flyToBasket(e.currentTarget, openDrawer);
               }}
               className="btn-primary flex-1 py-3.5 text-sm font-semibold disabled:opacity-40"
             >

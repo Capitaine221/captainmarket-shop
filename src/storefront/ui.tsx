@@ -13,6 +13,7 @@ const PATHS: Record<string, ReactNode> = {
   search: <><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.6-4.6" /></>,
   heart: <path d="M12 20.5S3.5 15.6 3.5 9.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 1.8c0 6.2-8.5 11.1-8.5 11.1z" />,
   menu: <path d="M3 8h18M3 16h18" />,
+  basket: <><path d="M2.5 9.5h19l-2 10.5h-15z" /><path d="M7 9.5L10.5 3.5M17 9.5l-3.5-6M9 13v3.5M12 13v3.5M15 13v3.5" /></>,
   close: <path d="M5 5l14 14M19 5L5 19" />,
 };
 
@@ -36,8 +37,8 @@ export function BagButton() {
   const open = useCart((s) => s.openDrawer);
   const n = useMounted() ? count : 0;
   return (
-    <button type="button" onClick={open} aria-label={`Open bag, ${n} item${n === 1 ? "" : "s"}`}>
-      Bag <span>{n}</span>
+    <button type="button" data-basket onClick={open} aria-label={`Open bag, ${n} item${n === 1 ? "" : "s"}`}>
+      <Icon name="basket" />{n > 0 && <span>{n}</span>}
     </button>
   );
 }

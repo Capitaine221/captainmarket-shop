@@ -42,7 +42,6 @@ export const useCart = create<CartState>()(
         } else {
           set({ items: [...items, { ...item, quantity }] });
         }
-        set({ drawerOpen: true });
       },
       removeItem: (variantId) => set({ items: get().items.filter((i) => i.variantId !== variantId) }),
       setQuantity: (variantId, quantity) =>
