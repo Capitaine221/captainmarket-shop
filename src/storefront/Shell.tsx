@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { brandCollections, helpMenu } from "@/lib/nav";
 import type { Cat } from "./catalog";
+import logo from "./logo.png";
 import { BagButton, Icon, MenuDialog, SavedLink } from "./ui";
 
 export default function Shell({ cats, children }: { cats: Cat[]; children: ReactNode }) {
@@ -11,7 +13,7 @@ export default function Shell({ cats, children }: { cats: Cat[]; children: React
     <>
       <a href="#main" className="v-skip">Skip to content</a>
       <header className="v-bar">
-        <Link href="/" className="v-logo">CaptainMarket</Link>
+        <Link href="/" className="v-logo"><Image src={logo} alt="CaptainMarket, home" sizes="120px" loading="eager" /></Link>
         <nav aria-label="Categories" className="v-nav">{links(shop)}</nav>
         <div>
           <Link href="/search" aria-label="Search"><Icon name="search" /></Link>
@@ -25,7 +27,7 @@ export default function Shell({ cats, children }: { cats: Cat[]; children: React
       </header>
       <main id="main">{children}</main>
       <footer className="v-foot">
-        <p className="v-logo">CaptainMarket</p>
+        <Image src={logo} alt="CaptainMarket" sizes="380px" className="v-mark" />
         <p>Insured, tracked shipping worldwide.<br />7-day returns on eligible items.</p>
         <nav aria-label="Shop">{links(shop)}</nav>
         <nav aria-label="Help">{links(helpMenu)}</nav>
