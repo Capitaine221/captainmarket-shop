@@ -1,27 +1,48 @@
-import { createClient } from "@libsql/client";
-import { checkPassword, unauthorized, listExtraProducts, json } from "./_shared.mjs";
+import { checkPassword, unauthorized, listExtraProducts, readPrices, shopDb, json } from "./_shared.mjs";
 
+// Everything the dashboard shows: categories, shop products (read-only), exclusive
+// products and the catalog's own prices.
 export default async (req) => {
   if (!checkPassword(req)) return unauthorized();
 
-  const client = createClient({
-    url: process.env.TURSO_DATABASE_URL,
-    authToken: process.env.TURSO_AUTH_TOKEN,
-  });
+  const db = shopDb();
+  const [categories, products, variants, images] = await Promise.all([
+    db.execute("SELECT slug, name FROM Category WHERE slug != 'frontpage' ORDER BY createdAt ASC"),
+    db.execute("SELECT id, title FROM Product WHERE status = 'ACTIVE' ORDER BY title"),
+    db.execute("SELECT productId, priceCents, onSale, salePriceCents FROM ProductVariant"),
+    db.execute("SELECT productId, url FROM ProductImage ORDER BY productId, position"),
+  ]);
+  db.close();
 
-  const { rows: categories } = await client.execute(
-    `SELECT slug, name FROM Category WHERE slug != 'frontpage' ORDER BY createdAt ASC`
-  );
-  client.close();
+  const shopPrices = new Map();
+  for (const v of variants.rows) {
+    const cents = v.onSale && v.salePriceCents != null ? v.salePriceCents : v.priceCents;
+    const current = shopPrices.get(v.productId);
+    if (current === undefined || cents < current) shopPrices.set(v.productId, cents);
+  }
+  const firstImage = new Map();
+  for (const i of images.rows) if (!firstImage.has(i.productId)) firstImage.set(i.productId, i.url);
 
   let extras = [];
+  let prices = {};
   try {
-    extras = await listExtraProducts();
+    [extras, prices] = await Promise.all([listExtraProducts(), readPrices()]);
   } catch (err) {
-    console.error('Failed to read catalog-only products from Blobs:', err);
+    console.error("Failed to read catalog data from Blobs:", err);
+    return json({ error: "Le stockage du catalogue ne répond pas. Réessaie dans un instant." }, 503);
   }
 
-  return json({ categories, extras });
+  return json({
+    categories: categories.rows.map((c) => ({ slug: c.slug, name: c.name })),
+    products: products.rows.map((p) => ({
+      id: p.id,
+      title: p.title,
+      image: firstImage.get(p.id) ?? null,
+      shopPrice: shopPrices.get(p.id) ?? null,
+    })),
+    extras,
+    prices,
+  });
 };
 
 export const config = { path: "/.netlify/functions/catalog-categories" };

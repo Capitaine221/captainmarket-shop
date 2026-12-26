@@ -14,7 +14,8 @@
 #     lets you add products to THIS catalog only (stored in Netlify Blobs, never touches
 #     Turso/captainmarket). Leave unset to disable the dashboard entirely.
 #   SELF_BUILD_HOOK_URL — this site's own Build Hook URL (Site settings > Build hooks),
-#     so the dashboard can trigger a rebuild after you add/remove a catalog-only product.
+#     used when you add/remove a catalog-only product and by the dashboard "Publier" button.
+#   GITHUB_WORKFLOW_TOKEN — optional: also refreshes the GitHub Pages copy from the dashboard.
 
 [build]
   command = "npm --prefix .. ci && npm --prefix .. run catalog && cp dashboard.html ../catalog-export/dashboard.html"

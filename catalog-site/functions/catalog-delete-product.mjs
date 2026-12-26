@@ -1,4 +1,4 @@
-import { checkPassword, unauthorized, imagesStore, listExtraProducts, saveExtraProducts, triggerRebuild, json } from "./_shared.mjs";
+import { checkPassword, unauthorized, imagesStore, listExtraProducts, saveExtraProducts, triggerRebuild, savePrice, json } from "./_shared.mjs";
 
 export default async (req) => {
   if (!checkPassword(req)) return unauthorized();
@@ -20,6 +20,7 @@ export default async (req) => {
 
   await imagesStore().delete(target.imageKey);
   await saveExtraProducts(extras.filter((p) => p.id !== id));
+  await savePrice(id, null);
   await triggerRebuild();
 
   return json({ ok: true });

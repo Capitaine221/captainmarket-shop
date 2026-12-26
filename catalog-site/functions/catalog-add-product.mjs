@@ -1,4 +1,4 @@
-import { checkPassword, unauthorized, imagesStore, listExtraProducts, saveExtraProducts, triggerRebuild, json } from "./_shared.mjs";
+import { checkPassword, unauthorized, imagesStore, listExtraProducts, saveExtraProducts, triggerRebuild, savePrice, toCents, json } from "./_shared.mjs";
 
 function extFromFile(file) {
   const type = file.type || "";
@@ -22,7 +22,9 @@ export default async (req) => {
   const categorySlug = String(form.get("categorySlug") || "").trim();
   const categoryLabel = String(form.get("categoryLabel") || "").trim();
   const file = form.get("image");
+  const cents = toCents(form.get("price"));
 
+  if (Number.isNaN(cents)) return json({ error: "Prix invalide. Exemple : 49,90" }, 400);
   if (!title) return json({ error: "Le titre est requis." }, 400);
   if (!categorySlug) return json({ error: "La catégorie est requise." }, 400);
   if (!(file instanceof File) || file.size === 0) return json({ error: "Une image est requise." }, 400);
@@ -45,6 +47,7 @@ export default async (req) => {
     createdAt: new Date().toISOString(),
   });
   await saveExtraProducts(extras);
+  if (cents !== null) await savePrice(id, cents);
 
   await triggerRebuild();
 
