@@ -1,7 +1,11 @@
 // Mise en page du catalogue. Les données sont préparées par generate-catalog.mjs.
 // Chaque photo est intégrée une seule fois (objet GALLERIES) ; les vignettes sont remplies en JS.
 
+import { readFileSync } from 'node:fs';
 import { createSearch } from './catalog-search.mjs';
+
+// Logo blanc sur fond transparent : utilisé comme masque, il prend la couleur voulue.
+const LOGO = `data:image/png;base64,${readFileSync(new URL('./assets/catalog-logo.png', import.meta.url)).toString('base64')}`;
 
 // Une couleur par catégorie, pour savoir d'un coup d'œil où l'on est.
 // Toutes assez foncées pour porter du texte blanc.
@@ -99,6 +103,7 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
+    --logo:url(${LOGO});
     --bg:#f5f3ff; --surface:#ffffff; --ink:#18122f; --dim:#655e82; --line:#e2ddf5;
     --c:#3a36e0;
     --display:'Bricolage Grotesque','Trebuchet MS',sans-serif;
@@ -115,19 +120,28 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
   .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px var(--pad);background:rgba(245,243,255,.86);backdrop-filter:blur(12px);border-bottom:3px solid var(--c);transition:border-color .3s;}
   .menu-toggle{display:flex;align-items:center;gap:10px;background:var(--c);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;transition:background .3s,transform .15s;}
   .menu-toggle:hover{transform:scale(1.04);}
-  .brand{font-family:var(--display);font-weight:800;font-size:18px;background:none;border:0;padding:0;margin-left:auto;}
+  .brand{flex:0 0 auto;background:none;border:0;padding:0;}
+  .logo{display:block;aspect-ratio:960/430;background:var(--ink);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;}
+  .brand .logo{width:112px;}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 
-  .topbar{flex-wrap:wrap;}
-  .search{position:relative;order:3;flex:1 0 100%;max-width:620px;margin:0 auto;animation:fade .2s;}
+  /* La barre prend toute la place entre la loupe et le logo, par-dessus le bouton Catégories. */
+  .middle{position:relative;flex:1;min-width:0;display:flex;align-items:center;min-height:43px;}
+  .menu-toggle{white-space:nowrap;transition:background .3s,transform .15s,opacity .3s .2s,visibility 0s .2s;}
+  .searching .menu-toggle{opacity:0;visibility:hidden;transform:scale(.85);transition:opacity .2s,transform .2s,visibility 0s .2s;}
+  .search{position:absolute;inset:0;display:flex;align-items:center;}
   .search[hidden]{display:none;}
-  .loupe{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:0;background:var(--c);color:#fff;flex:0 0 auto;transition:background .3s,transform .15s;}
+  .loupe{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:0;background:var(--c);color:#fff;flex:0 0 auto;transition:background .3s,transform .15s;}
+  .loupe svg{animation:swap .45s cubic-bezier(.3,1.6,.5,1);}
   .loupe:hover{transform:scale(1.07);}
   .loupe svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;}
   .loupe .i-close,.loupe[aria-expanded="true"] .i-open{display:none;}
   .loupe[aria-expanded="true"] .i-close{display:block;}
-  #q{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:9px 18px;}
+  #q{display:block;flex:0 0 auto;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:9px 18px;}
   #q:focus{outline:0;border-color:var(--c);}
-  #suggest{position:absolute;top:calc(100% + 8px);left:0;right:0;max-height:70vh;overflow-y:auto;background:var(--surface);border:2px solid var(--line);border-radius:20px;box-shadow:0 20px 50px rgba(24,18,47,.2);padding:6px;}
+  #q::placeholder{transition:color .25s;}
+  #q.moving::placeholder{color:transparent;}
+  #suggest{position:absolute;z-index:3;top:calc(100% + 8px);left:var(--pad);right:var(--pad);max-width:620px;max-height:70vh;overflow-y:auto;background:var(--surface);border:2px solid var(--line);border-radius:20px;box-shadow:0 20px 50px rgba(24,18,47,.2);padding:6px;}
   .hit{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:14px;padding:7px;text-align:left;}
   .hit.on,.hit:hover{background:var(--bg);}
   .hit img,.hit i{width:42px;height:52px;border-radius:9px;object-fit:cover;flex:0 0 auto;background:var(--c);}
@@ -155,7 +169,7 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
 
   .hero{position:relative;margin:20px var(--pad) 0;border-radius:32px;overflow:hidden;color:#fff;background:linear-gradient(120deg,#3a36e0,#7b2ff2,#d81e63,#3a36e0);background-size:300% 100%;animation:drift 18s ease-in-out infinite;min-height:380px;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;}
   .hero-text{padding:clamp(24px,5vw,64px);min-width:0;}
-  .hero h1{font-size:clamp(38px,6.4vw,92px);}
+  .hero .logo{width:min(100%,500px);background:#fff;}
   .hero p{margin:18px 0 28px;font-size:clamp(15px,1.6vw,19px);max-width:34ch;}
   .hero-cta{background:#fff;color:var(--ink);border:0;border-radius:999px;padding:14px 26px;font-weight:700;font-size:15px;transition:transform .15s;}
   .hero-cta:hover{transform:translateY(-3px);}
@@ -227,10 +241,11 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
   @keyframes bob{0%,100%{translate:0 -8px;}50%{translate:0 10px;}}
   @keyframes drift{0%,100%{background-position:0 0;}50%{background-position:100% 0;}}
   @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  @keyframes swap{from{opacity:0;rotate:-90deg;scale:.4;}}
 
   @media (max-width:720px){
     .topbar{gap:10px;}
-    .search{max-width:none;}
+    .brand .logo{width:96px;}
     .hero{grid-template-columns:1fr;border-radius:24px;min-height:0;}
     .stack{min-height:270px;margin:0 16px;}
     .float{width:46%;}
@@ -243,6 +258,9 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
     .card-title{font-size:13.5px;}
     .banner{min-height:150px;border-radius:22px;}
     .banner-photo{width:34%;}
+  }
+  @media (max-width:380px){
+    .menu-toggle span{display:none;}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important;}
@@ -261,21 +279,23 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
 </aside>
 
 <header class="topbar">
-  <button class="menu-toggle">&#9776; Catégories</button>
-  <form class="search" id="search" role="search" autocomplete="off" hidden>
-    <input id="q" type="search" placeholder="Que cherches-tu ?" aria-label="Chercher un produit" role="combobox" aria-expanded="false" aria-controls="suggest" enterkeyhint="search">
-    <div id="suggest" role="listbox" hidden></div>
-  </form>
-  <button class="brand" data-go="home">CaptainMarket</button>
   <button type="button" class="loupe" aria-label="Ouvrir la recherche" aria-expanded="false" aria-controls="search">
     <svg class="i-open" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
     <svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
   </button>
+  <div class="middle">
+    <button class="menu-toggle" aria-label="Catégories">&#9776;<span>Catégories</span></button>
+    <form class="search" id="search" role="search" autocomplete="off" hidden>
+      <input id="q" type="search" placeholder="Que cherches-tu ?" aria-label="Chercher un produit" role="combobox" aria-expanded="false" aria-controls="suggest" enterkeyhint="search">
+    </form>
+  </div>
+  <button class="brand" data-go="home" aria-label="CaptainMarket, accueil"><i class="logo" aria-hidden="true"></i></button>
+  <div id="suggest" role="listbox" hidden></div>
 </header>
 
 <div class="hero" id="hero">
   <div class="hero-text">
-    <h1>CAPTAIN<br>MARKET</h1>
+    <h1><i class="logo" aria-hidden="true"></i><span class="sr">Captain Market</span></h1>
     <p>Le catalogue complet : ${plural(products.length)}, toutes les photos.</p>
     <button class="hero-cta">Choisir une catégorie</button>
   </div>
@@ -492,17 +512,92 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
     suggest.hidden = false;
     input.setAttribute('aria-expanded', 'true');
   }
-  var loupe = $('.loupe');
+  var loupe = $('.loupe'), searchForm = $('#search'), topbar = $('.topbar'), motion = null;
+  // Sur un petit écran, l'invite longue ne tient pas entre la loupe et le logo.
+  if(window.matchMedia('(max-width: 720px)').matches) input.placeholder = 'Chercher…';
+
+  function clamp(n){ return Math.max(0, Math.min(1, n)); }
+  function smooth(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  // Ressort amorti : part de 0, dépasse un peu 1, puis se pose.
+  function spring(t, z){
+    if(t >= 1) return 1;
+    var k = Math.sqrt(1 - z * z), w = 7 / z * k;
+    return 1 - Math.exp(-7 * t) * (Math.cos(w * t) + z / k * Math.sin(w * t));
+  }
+
+  // La barre sort de derrière la loupe, s'étire jusqu'au logo et y retourne.
+  function playSearch(open){
+    if(!input.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(motion){ motion.cancel(); motion = null; }
+      searchForm.hidden = !open;
+      return;
+    }
+    // Un clic en pleine animation repart de la position actuelle, sans saut.
+    var style = getComputedStyle(input), running = !!motion;
+    var full = searchForm.clientWidth, h = input.offsetHeight;
+    var gap = parseFloat(getComputedStyle(topbar).columnGap) || 0;
+    var away = -(gap + loupe.offsetWidth / 2 + h / 2);
+    var accent = getComputedStyle(loupe).backgroundColor;
+    var surface = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
+    var start = running
+      ? { w: input.offsetWidth, x: new DOMMatrixReadOnly(style.transform).m41, bg: style.backgroundColor, line: style.borderTopColor }
+      : { w: open ? h : full, x: open ? away : 0, bg: open ? accent : style.backgroundColor, line: open ? accent : style.borderTopColor };
+    if(motion){ motion.cancel(); motion = null; }
+
+    // Le rebond dépasse d'environ 12 px, quelle que soit la largeur, pour ne pas toucher le logo.
+    var over = Math.log(Math.min(.12, 12 / Math.max(1, full - start.w)));
+    var z = Math.max(.55, Math.min(.85, -over / Math.sqrt(Math.PI * Math.PI + over * over)));
+    var frames = [], N = 48;
+    for(var n = 0; n <= N; n++){
+      var t = n / N, w, x, squash;
+      if(open){
+        w = start.w + (full - start.w) * spring(t, z);
+        x = start.x * (1 - smooth(clamp(t / .35)));
+        squash = 1 - .16 * Math.sin(Math.PI * clamp(t / .5));
+      } else {
+        w = start.w + (h - start.w) * smooth(clamp(t / .82));
+        x = start.x + (away - start.x) * smooth(clamp((t - .6) / .4));
+        squash = 1 - .16 * Math.sin(Math.PI * t);
+      }
+      frames.push({ offset: t, width: w + 'px', transform: 'translateX(' + x + 'px) scaleY(' + squash + ')' });
+    }
+    frames[0].backgroundColor = start.bg; frames[0].borderColor = start.line;
+    var mid = frames[N / 2];
+    mid.backgroundColor = open ? surface : start.bg; mid.borderColor = open ? accent : start.line;
+    frames[N].backgroundColor = open ? surface : accent; frames[N].borderColor = accent;
+
+    input.classList.add('moving');
+    var anim = motion = input.animate(frames, { duration: open ? 720 : 480, fill: 'both' });
+    loupe.animate(open
+      ? [{ transform: 'scale(1)' }, { transform: 'scale(.82)', offset: .3 }, { transform: 'scale(1.1)', offset: .65 }, { transform: 'scale(1)' }]
+      : [{ transform: 'scale(1)' }, { transform: 'scale(1)', offset: .6 }, { transform: 'scale(1.22)', offset: .82 }, { transform: 'scale(1)' }],
+      { duration: open ? 420 : 620, easing: 'ease-out' });
+    anim.onfinish = function(){
+      if(motion !== anim) return;
+      if(!open) searchForm.hidden = true;
+      anim.cancel();
+      motion = null;
+      input.classList.remove('moving');
+    };
+  }
   function setSearch(open){
-    $('#search').hidden = !open;
+    if(open === (loupe.getAttribute('aria-expanded') === 'true')) return;
     loupe.setAttribute('aria-expanded', String(open));
     loupe.setAttribute('aria-label', open ? 'Fermer la recherche' : 'Ouvrir la recherche');
-    if(open){ input.focus(); return; }
+    topbar.classList.toggle('searching', open);
+    if(open){
+      searchForm.hidden = false;
+      input.focus({ preventScroll: true });
+      playSearch(true);
+      return;
+    }
     input.value = '';
+    input.blur();
     closeSuggest();
+    playSearch(false);
     if($('#page-search').classList.contains('visible')) showPage('home');
   }
-  loupe.onclick = function(e){ e.stopPropagation(); setSearch($('#search').hidden); };
+  loupe.onclick = function(e){ e.stopPropagation(); setSearch(loupe.getAttribute('aria-expanded') !== 'true'); };
   input.addEventListener('input', update);
   input.addEventListener('focus', update);
   input.addEventListener('keydown', function(e){
@@ -519,7 +614,7 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
     options[active].scrollIntoView({ block: 'nearest' });
   });
   $('.search').addEventListener('submit', function(e){ e.preventDefault(); if(input.value.trim()) showResults(); });
-  document.addEventListener('click', function(e){ if(!$('.search').contains(e.target)) closeSuggest(); });
+  document.addEventListener('click', function(e){ if(e.target !== input && !suggest.contains(e.target)) closeSuggest(); });
 
   document.addEventListener('keydown', function(e){
     if(box.classList.contains('visible')){
