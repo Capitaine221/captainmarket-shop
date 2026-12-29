@@ -43,6 +43,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/admin/popups" className="px-3 py-2 rounded hover:bg-neutral-800">
               Pop-up
             </Link>
+            <Link href="/admin/extensions" className="px-3 py-2 rounded hover:bg-neutral-800">
+              Extensions
+            </Link>
             <Link href="/admin/orders" className="px-3 py-2 rounded hover:bg-neutral-800">
               Commandes
             </Link>

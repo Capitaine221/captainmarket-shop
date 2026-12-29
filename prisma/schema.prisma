@@ -47,6 +47,16 @@ model ContactMessage {
   createdAt DateTime @default(now())
 }
 
+/// Access given to an outside tool (such as Captain) that may add products. Only a hash of the key is kept.
+model ExtensionKey {
+  id         String    @id @default(cuid())
+  name       String
+  keyHash    String    @unique
+  hint       String
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+}
+
 model Category {
   id          String   @id @default(cuid())
   name        String
