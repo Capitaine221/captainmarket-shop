@@ -3,6 +3,7 @@
 
 import { readFileSync } from 'node:fs';
 import { createSearch } from './catalog-search.mjs';
+import { buildMenu } from '../catalog-site/menu.mjs';
 
 // Logo blanc sur fond transparent : utilisé comme masque, il prend la couleur voulue.
 const LOGO = `data:image/png;base64,${readFileSync(new URL('./assets/catalog-logo.png', import.meta.url)).toString('base64')}`;
@@ -17,7 +18,7 @@ function escapeHtml(s) {
 
 const plural = n => `${n} produit${n > 1 ? 's' : ''}`;
 
-export function renderCatalog({ categories, products, productImages, cleanTitle }) {
+export function renderCatalog({ categories, products, productImages, cleanTitle, menu }) {
   const cats = categories.map((c, i) => ({ ...c, color: PALETTE[i % PALETTE.length] }));
 
   const galleries = {};
@@ -79,9 +80,26 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
       </span>
     </button>`).join('');
 
-  const links = cats.map(c => `<button class="nav-link" data-go="${c.slug}" style="--c:${c.color}">
-      <i></i><span>${escapeHtml(c.label)}</span><em>${c.products.length || ''}</em>
-    </button>`).join('');
+  // Menu : liens du haut, puis les sections « Par type » et « Par marque » qui se déplient.
+  const bySlug = new Map(cats.map(c => [c.slug, c]));
+  const count = slug => bySlug.get(slug).products.length || 'Bientôt';
+  const link = (slug, label) => `<button class="nav-link" data-go="${slug}" style="--c:${bySlug.get(slug).color}">
+      <i></i><span>${escapeHtml(label)}</span><em>${count(slug)}</em>
+    </button>`;
+  const group = s => {
+    if (!s.children.length) return link(s.slug, s.name);
+    const own = bySlug.get(s.slug ?? s.children[0].slug);
+    return `<details class="nav-group" name="nav" style="--c:${own.color}">
+      <summary><i></i><span>${escapeHtml(s.name)}</span><em>${s.slug ? count(s.slug) : ''}</em></summary>
+      <div class="nav-sub">${s.slug ? link(s.slug, 'Tout voir') : ''}${s.children.map(c => link(c.slug, c.name)).join('')}</div>
+    </details>`;
+  };
+  const tree = buildMenu(cats.map(c => ({ slug: c.slug, name: c.label })), menu);
+  const links = [
+    tree.top.map(c => link(c.slug, c.name)).join(''),
+    ...tree.parts.map(p => `<p class="nav-head">${p.title}</p>${p.sections.map(group).join('')}`),
+    tree.others.length ? `<p class="nav-head">Autres</p>${tree.others.map(c => link(c.slug, c.name)).join('')}` : '',
+  ].join('');
 
   // Trois photos flottantes en tête, prises dans des catégories différentes quand c'est possible.
   const featured = [];
@@ -166,6 +184,21 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
   .nav-link.active{background:var(--c);color:#fff;font-weight:700;}
   .nav-link.active i{background:#fff;}
   .nav-link.active em{color:#fff;}
+  .nav-head{margin:16px 12px 4px;padding-top:14px;border-top:2px solid var(--line);font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);}
+  .nav-group summary{display:flex;align-items:center;gap:12px;border-radius:14px;padding:11px 12px;font-size:14.5px;font-weight:500;cursor:pointer;list-style:none;user-select:none;}
+  .nav-group summary::-webkit-details-marker{display:none;}
+  .nav-group summary:hover{background:var(--bg);}
+  .nav-group summary:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;}
+  .nav-group summary i{width:12px;height:12px;border-radius:4px;background:var(--c);flex:0 0 auto;}
+  .nav-group summary span{flex:1;}
+  .nav-group summary em{font-style:normal;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;}
+  .nav-group summary::after{content:'';width:7px;height:7px;margin:0 3px;border:solid var(--dim);border-width:0 2px 2px 0;rotate:-45deg;transition:rotate .25s;}
+  .nav-group[open] summary::after{rotate:45deg;}
+  .nav-group[open] summary,.nav-group:has(.active) summary{font-weight:700;}
+  .nav-sub{margin-left:17px;padding-left:8px;border-left:2px solid var(--line);}
+  .nav-group[open] .nav-sub{animation:unfold .28s cubic-bezier(.2,.8,.2,1);}
+  .nav-sub .nav-link{font-size:14px;padding:9px 12px;}
+  .nav-sub .nav-link i{display:none;}
 
   .hero{position:relative;margin:20px var(--pad) 0;border-radius:32px;overflow:hidden;color:#fff;background:linear-gradient(120deg,#3a36e0,#7b2ff2,#d81e63,#3a36e0);background-size:300% 100%;animation:drift 18s ease-in-out infinite;min-height:380px;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;}
   .hero-text{padding:clamp(24px,5vw,64px);min-width:0;}
@@ -241,6 +274,7 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
   @keyframes bob{0%,100%{translate:0 -8px;}50%{translate:0 10px;}}
   @keyframes drift{0%,100%{background-position:0 0;}50%{background-position:100% 0;}}
   @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  @keyframes unfold{from{opacity:0;translate:0 -8px;}}
   @keyframes swap{from{opacity:0;rotate:-90deg;scale:.4;}}
 
   @media (max-width:720px){
@@ -347,6 +381,9 @@ export function renderCatalog({ categories, products, productImages, cleanTitle 
     if(!page){ slug = 'home'; page = $('#page-home'); }
     $$('.page').forEach(function(el){ el.classList.toggle('visible', el === page); });
     $$('.nav-link').forEach(function(el){ el.classList.toggle('active', el.dataset.go === slug); });
+    // Déplie la section de la page affichée, si aucune section ouverte ne la montre déjà.
+    var group = $('.nav-group:has(.active)');
+    if(group && !$('.nav-group[open] .active')) group.open = true;
     $('#hero').style.display = slug === 'home' ? '' : 'none';
     document.documentElement.style.setProperty('--c', page.dataset.color);
     window.scrollTo(0, 0);

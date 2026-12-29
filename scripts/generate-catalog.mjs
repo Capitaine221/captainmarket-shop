@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { renderCatalog } from './catalog-template.mjs';
+import { DEFAULT_MENU } from '../catalog-site/menu.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -216,7 +217,7 @@ for (const c of CATEGORIES) {
   }
 }
 
-const html = renderCatalog({ categories: CATEGORIES, products: rows, productImages, cleanTitle });
+const html = renderCatalog({ categories: CATEGORIES, products: rows, productImages, cleanTitle, menu: catalogData.menu ?? DEFAULT_MENU });
 
 fs.writeFileSync(HTML_PATH, html, 'utf-8');
 fs.writeFileSync(INDEX_PATH, html, 'utf-8');

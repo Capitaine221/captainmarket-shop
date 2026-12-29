@@ -35,6 +35,13 @@
   .msg{font-size:13.5px;margin:10px 0;min-height:1em;}
   .msg.error{color:var(--danger);}
   .msg.ok{color:var(--ok);}
+  .menu-row .info{min-width:100%;}
+  .menu-row label{margin:0;flex:1;min-width:170px;}
+  .menu-row select{margin-top:4px;font-weight:400;}
+  .menu-row label.check{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0;cursor:pointer;}
+  .menu-row label.check input{width:18px;height:18px;accent-color:var(--accent);}
+  .new-section{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .new-section input,.new-section select{width:auto;flex:1;min-width:150px;}
   .publish{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:2px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13.5px;}
 </style>
 </head>
@@ -55,6 +62,7 @@
       <button type="button" data-tab="all" aria-pressed="true">Tous les produits</button>
       <button type="button" data-tab="extra" aria-pressed="false">Exclusifs au catalogue</button>
       <button type="button" data-tab="add" aria-pressed="false">+ Ajouter un produit</button>
+      <button type="button" data-tab="menu" aria-pressed="false">Menu</button>
     </div>
     <div id="list-msg" class="msg" role="status"></div>
 
@@ -76,8 +84,22 @@
       <p><button type="submit" id="add-btn">Ajouter au catalogue</button></p>
     </form>
 
+    <section id="menu-view" hidden>
+      <p class="sub">Choisis où va chaque catégorie dans le menu du catalogue. Une « section principale » peut contenir des sous-sections.</p>
+      <form id="section-form" class="new-section">
+        <input type="text" id="section-name" maxlength="40" placeholder="Nouvelle section (ex. Bas)" aria-label="Nom de la nouvelle section" required>
+        <select id="section-part" aria-label="Partie du menu">
+          <option value="type">Par type</option>
+          <option value="brand">Par marque</option>
+        </select>
+        <button type="submit" class="ghost">Créer la section</button>
+      </form>
+      <div id="menu-list"></div>
+      <p><button type="button" id="menu-save">Enregistrer le menu</button></p>
+    </section>
+
     <div class="publish">
-      <span id="publish-msg" role="status">Après tes changements de prix, publie pour les voir en ligne.</span>
+      <span id="publish-msg" role="status">Après tes changements de prix ou de menu, publie pour les voir en ligne.</span>
       <button type="button" id="publish-btn">Publier</button>
     </div>
   </div>
@@ -89,8 +111,9 @@
   const FN = "/.netlify/functions/";
   const $ = (id) => document.getElementById(id);
   const money = new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD", currencyDisplay: "narrowSymbol" });
-  let data = { products: [], extras: [], prices: {}, categories: [] };
+  let data = { products: [], extras: [], prices: {}, categories: [], menu: { sections: [], places: {} } };
   let tab = "all";
+  let menuDirty = false;
 
   async function api(path, opts = {}) {
     const headers = { ...(opts.headers || {}), "x-catalog-password": sessionStorage.getItem(PW_KEY) || "" };
@@ -116,7 +139,8 @@
 
   async function load() {
     const res = await api("catalog-categories");
-    if (res.ok) data = res.body;
+    // Un rechargement ne doit pas effacer un menu modifié mais pas encore enregistré.
+    if (res.ok) data = menuDirty ? { ...res.body, menu: data.menu } : res.body;
     return res;
   }
 
@@ -215,13 +239,114 @@
     render();
   }
 
+  const PART_LABELS = { type: "Par type", brand: "Par marque" };
+
+  // Les sections qui peuvent recevoir des sous-sections, pour une partie du menu.
+  function parentsOf(part) {
+    const { sections, places } = data.menu;
+    return [
+      ...data.categories.filter((c) => places[c.slug]?.[part] === "main").map((c) => ({ key: c.slug, name: c.name })),
+      ...sections.filter((s) => s.part === part),
+    ];
+  }
+
+  function menuChanged(note) {
+    menuDirty = true;
+    say("list-msg", (note ? note + " " : "") + "N'oublie pas d'enregistrer le menu.");
+    renderMenu();
+  }
+
+  function setPlace(slug, field, value) {
+    const place = (data.menu.places[slug] ||= {});
+    if (value) place[field] = value;
+    else delete place[field];
+  }
+
+  // Détache les sous-sections d'une section qui disparaît.
+  function detach(key, part) {
+    Object.values(data.menu.places).forEach((p) => { if (p[part] === key) delete p[part]; });
+  }
+
+  function partSelect(category, part) {
+    const current = data.menu.places[category.slug]?.[part] || "";
+    const select = el("select", {},
+      new Option("Pas dans cette partie", ""),
+      new Option("Section principale", "main"),
+      ...parentsOf(part).filter((p) => p.key !== category.slug).map((p) => new Option("Sous « " + p.name + " »", p.key)),
+    );
+    select.value = current;
+    select.dataset.slug = category.slug;
+    select.dataset.part = part;
+    select.onchange = () => {
+      if (current === "main") detach(category.slug, part);
+      setPlace(category.slug, part, select.value);
+      menuChanged(current === "main" ? "Ses anciennes sous-sections sont à replacer." : "");
+      document.querySelector(`select[data-slug="${category.slug}"][data-part="${part}"]`)?.focus();
+    };
+    return el("label", { textContent: PART_LABELS[part] }, select);
+  }
+
+  function renderMenu() {
+    const custom = data.menu.sections.map((s) => el("div", { className: "row" },
+      el("div", { className: "info" }, el("b", { textContent: s.name }), el("small", { textContent: "Section ajoutée · " + PART_LABELS[s.part] })),
+      el("button", {
+        type: "button", className: "danger", textContent: "Supprimer",
+        onclick: () => {
+          detach(s.key, s.part);
+          data.menu.sections = data.menu.sections.filter((x) => x !== s);
+          menuChanged("Section « " + s.name + " » retirée.");
+        },
+      }),
+    ));
+    const categories = data.categories.map((c) => {
+      const place = data.menu.places[c.slug] || {};
+      const top = el("input", { type: "checkbox", checked: Boolean(place.top) });
+      top.onchange = () => { setPlace(c.slug, "top", top.checked); menuChanged(); };
+      const unplaced = !place.top && !place.type && !place.brand;
+      return el("div", { className: "row menu-row" },
+        el("div", { className: "info" }, el("b", { textContent: c.name }), unplaced && el("small", { textContent: "Pas classée : apparaît dans « Autres »" })),
+        partSelect(c, "type"),
+        partSelect(c, "brand"),
+        el("label", { className: "check" }, top, "En haut du menu"),
+      );
+    });
+    $("menu-list").replaceChildren(...custom, ...categories);
+  }
+
+  $("section-form").onsubmit = (e) => {
+    e.preventDefault();
+    const name = $("section-name").value.trim();
+    if (!name) return;
+    data.menu.sections.push({ key: "x-" + Date.now().toString(36), name, part: $("section-part").value });
+    $("section-name").value = "";
+    menuChanged("Section « " + name + " » créée. Place maintenant des catégories dedans.");
+  };
+
+  $("menu-save").onclick = async () => {
+    $("menu-save").disabled = true;
+    say("list-msg", "Enregistrement…");
+    const res = await api("catalog-set-menu", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data.menu),
+    });
+    $("menu-save").disabled = false;
+    if (!res.ok) return say("list-msg", res.body.error || "Le menu n'a pas été enregistré. Réessaie.", "error");
+    data.menu = res.body.menu;
+    menuDirty = false;
+    $("publish-msg").textContent = "Menu enregistré, pas encore en ligne : clique sur Publier.";
+    renderMenu();
+    say("list-msg", "Menu enregistré. Clique sur Publier pour le mettre en ligne.", "ok");
+  };
+
   function showTab(name) {
     tab = name;
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === name)));
+    const listing = name === "all" || name === "extra";
     $("add-form").hidden = name !== "add";
-    $("list-view").hidden = name === "add";
+    $("menu-view").hidden = name !== "menu";
+    $("list-view").hidden = !listing;
     say("list-msg", "");
-    if (name !== "add") render();
+    if (listing) render();
+    if (name === "menu") renderMenu();
   }
 
   $("add-form").onsubmit = async (e) => {
@@ -245,6 +370,10 @@
   };
 
   $("publish-btn").onclick = async () => {
+    if (menuDirty) {
+      $("publish-msg").textContent = "Enregistre d'abord le menu (onglet Menu), puis publie.";
+      return;
+    }
     $("publish-btn").disabled = true;
     $("publish-msg").textContent = "Publication…";
     const res = await api("catalog-publish", { method: "POST" });

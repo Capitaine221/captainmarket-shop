@@ -1,4 +1,5 @@
-import { checkPassword, unauthorized, listExtraProducts, readPrices, shopDb, json } from "./_shared.mjs";
+import { checkPassword, unauthorized, listExtraProducts, readPrices, readMenu, shopDb, json } from "./_shared.mjs";
+import { DEFAULT_MENU } from "../menu.mjs";
 
 // Everything the dashboard shows: categories, shop products (read-only), exclusive
 // products and the catalog's own prices.
@@ -25,8 +26,9 @@ export default async (req) => {
 
   let extras = [];
   let prices = {};
+  let menu = null;
   try {
-    [extras, prices] = await Promise.all([listExtraProducts(), readPrices()]);
+    [extras, prices, menu] = await Promise.all([listExtraProducts(), readPrices(), readMenu()]);
   } catch (err) {
     console.error("Failed to read catalog data from Blobs:", err);
     return json({ error: "Le stockage du catalogue ne répond pas. Réessaie dans un instant." }, 503);
@@ -42,6 +44,7 @@ export default async (req) => {
     })),
     extras,
     prices,
+    menu: menu ?? DEFAULT_MENU,
   });
 };
 

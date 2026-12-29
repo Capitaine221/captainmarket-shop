@@ -57,6 +57,15 @@ export function toCents(value) {
   return Math.round(Number(text) * 100);
 }
 
+// How the menu is grouped, as chosen in the dashboard. null = never saved (default grouping).
+export async function readMenu() {
+  return (await productsStore().get("menu.json", { type: "json" })) || null;
+}
+
+export async function saveMenu(menu) {
+  await productsStore().setJSON("menu.json", menu);
+}
+
 export function shopDb() {
   return createClient({
     url: process.env.TURSO_DATABASE_URL,
