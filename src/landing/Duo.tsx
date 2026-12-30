@@ -1,30 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
-/** Share of the window to scroll before the second page takes over. */
-const AT = 0.13;
-
-/** Two full pages in the same place: scrolling down fades the second one in, scrolling back up fades it out. */
+/** Two full pages that scroll normally, one fading out as it leaves while the other fades in as it arrives. */
 export default function Duo({ first, second }: { first: ReactNode; second: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [on, setOn] = useState(false);
   useEffect(() => {
-    const check = () => setOn(-ref.current!.getBoundingClientRect().top > innerHeight * AT);
-    check();
-    addEventListener("scroll", check, { passive: true });
-    addEventListener("resize", check);
+    const el = ref.current!;
+    const follow = () => {
+      const page = el.firstElementChild as HTMLElement;
+      const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / page.offsetHeight));
+      el.style.setProperty("--p", p.toFixed(4));
+      // The second page plays its entrance once per visit; leaving it completely rearms it.
+      if (p > 0.12) el.dataset.second = "true";
+      else if (p < 0.02) delete el.dataset.second;
+    };
+    follow();
+    addEventListener("scroll", follow, { passive: true });
+    addEventListener("resize", follow);
     return () => {
-      removeEventListener("scroll", check);
-      removeEventListener("resize", check);
+      removeEventListener("scroll", follow);
+      removeEventListener("resize", follow);
     };
   }, []);
   return (
-    <div ref={ref} className="ld-duo" data-second={on || undefined}>
-      <div className="ld-hold">
-        <div className="ld-first" inert={on}>{first}</div>
-        <div className="ld-second" inert={!on}>{second}</div>
-      </div>
+    <div ref={ref} className="ld-duo">
+      <div className="ld-first">{first}</div>
+      <div className="ld-second">{second}</div>
     </div>
   );
 }

@@ -56,13 +56,8 @@ html:has(.ld), body:has(.ld) { background: #E4E4E0; }
 /* Shop */
 .ld .ld-boutique { height: auto; }
 .ld-duo { --page: calc(956 * var(--u)); }
-@media (scripting: enabled) {
-  .ld-duo { height: calc(var(--page) + 50svh); } .ld-hold { position: sticky; top: 0; height: var(--page); }
-  .ld-second { position: absolute; z-index: 10; inset: 0; opacity: 0; visibility: hidden; transition: opacity .7s cubic-bezier(.4, 0, .2, 1), visibility 0s .7s; }
-  .ld-first { transition: opacity .7s cubic-bezier(.4, 0, .2, 1); }
-  .ld-duo[data-second] .ld-second { opacity: 1; visibility: visible; transition-delay: 0s; } .ld-duo[data-second] .ld-first { opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .ld-first, .ld-second { transition-duration: .15s; } }
+/* --p goes from 0 to 1 while the second page scrolls into the first one's place. */
+.ld-first { opacity: calc(1.25 - var(--p, 0) * 1.35); } .ld-second { position: relative; opacity: calc(var(--p, 1) * 1.7 - .1); }
 
 /* Fresh Fits */
 .ld .ld-marquee { padding-block: calc(16 * var(--u)); } .ld-marquee .ld-panel { background: #171817; }
