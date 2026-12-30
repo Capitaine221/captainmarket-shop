@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Archivo, Inter } from "next/font/google";
 import Bar from "@/boutique/Bar";
+import { toCards } from "@/boutique/cards";
+import { toPiece } from "@/boutique/pieces";
 import CartDrawer from "@/components/CartDrawer";
 import { sans, serif } from "@/storefront/fonts";
 import Popups from "@/storefront/Popups";
@@ -21,12 +23,12 @@ export const revalidate = 300;
 
 /** The shop page has its own frame and side bar; the bag and the pop-ups are the same as everywhere. */
 export default async function BoutiqueLayout({ children }: { children: React.ReactNode }) {
-  const [{ cats, items }, popups] = await Promise.all([getStore(), getPopups()]);
+  const [{ products, cats, items }, popups] = await Promise.all([getStore(), getPopups()]);
   return (
     <div lang="en" className={`${archivo.variable} ${inter.variable}`}>
       <div className="pc">
         <a href="#main" className="pc-skip">Skip to content</a>
-        <header><Bar cats={cats} items={items} /></header>
+        <header><Bar cats={cats} items={items} cards={toCards(cats, products.map(toPiece))} /></header>
         <main id="main">{children}</main>
       </div>
       <div className={`velours ld-shop ${serif.variable} ${sans.variable}`}>

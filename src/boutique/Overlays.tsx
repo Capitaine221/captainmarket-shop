@@ -1,9 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState, type MouseEvent } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import logo from "@/storefront/logo.png";
 import { Icon } from "@/storefront/ui";
+import type { Card } from "./cards";
 
 export type Found = { slug: string; title: string; price: string; kind: string; src: string | null };
 type Links = { title: string; href: string }[];
@@ -15,17 +18,34 @@ function closeOn(e: MouseEvent<HTMLDialogElement>) {
   if (outside || (e.target as HTMLElement).closest("a, [data-close]")) e.currentTarget.close();
 }
 
-export function SideMenu({ main, brands, help }: { main: Links; brands: Links; help: Links }) {
+/** Categories as rows: each shows its product on its colour, and the colour fills the row under the pointer. */
+export function SideMenu({ cards, brands, help }: { cards: Card[]; brands: Links; help: Links }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const here = usePathname();
   const list = (l: Links) => l.map((x) => <Link key={x.href} href={x.href}>{x.title}</Link>);
+  const total = cards.reduce((n, c) => n + c.count, 0);
+  const rows = [...cards, { slug: "all", label: "Everything", colour: "#141414", count: total, shot: null }];
   return (
     <>
       <button type="button" onClick={() => ref.current?.showModal()} aria-label="Menu" aria-haspopup="dialog"><Icon name="menu" /></button>
       <dialog ref={ref} className="pc-menu" aria-label="Menu" onClick={closeOn}>
-        <button type="button" data-close className="pc-x" aria-label="Close menu"><Icon name="close" size={18} /></button>
-        <nav aria-label="Categories" className="pc-menu-main">{list(main)}</nav>
-        <nav aria-label="Collections"><h2>Collections</h2>{list(brands)}</nav>
-        <nav aria-label="Help"><h2>Help</h2>{list(help)}</nav>
+        <div className="pc-menu-top">
+          <span className="pc-menu-logo" style={{ maskImage: `url(${logo.src})` }} />
+          <button type="button" data-close className="pc-x" aria-label="Close menu"><Icon name="close" size={18} /></button>
+        </div>
+        <nav aria-label="Categories" className="pc-rows">
+          {rows.map((c) => (
+            <Link key={c.slug} href={`/category/${c.slug}`} aria-current={here === `/category/${c.slug}` ? "page" : undefined} style={{ "--c": c.colour } as CSSProperties}>
+              <b>{c.label}</b>
+              <small>{c.count} {c.count === 1 ? "piece" : "pieces"}</small>
+              <span className="pc-rows-pic">
+                {c.shot ? <Image src={c.shot.src} alt="" fill sizes="120px" /> : <svg viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h24M20 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+              </span>
+            </Link>
+          ))}
+        </nav>
+        <nav aria-label="Collections" className="pc-chips">{list(brands)}</nav>
+        <nav aria-label="Help" className="pc-help">{list(help)}</nav>
       </dialog>
     </>
   );

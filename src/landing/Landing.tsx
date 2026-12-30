@@ -62,7 +62,7 @@ export default function Landing({ cats, items, cards }: { cats: Cat[]; items: It
         </div>
       </section>}
         second={<section className="ld-boutique" aria-label="Shop by category">
-        <Categories bar={<Bar cats={cats} items={items} />} cards={cards} />
+        <Categories bar={<Bar cats={cats} items={items} cards={cards} />} cards={cards} />
       </section>}
       />
 
