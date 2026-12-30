@@ -4,13 +4,14 @@ import type { Card } from "@/boutique/cards";
 import Categories from "@/boutique/Categories";
 import type { Cat, Item } from "@/storefront/catalog";
 import logo from "@/storefront/logo.png";
+import BestSellers, { type Best } from "./BestSellers";
 import Duo from "./Duo";
 import LandingBag from "./LandingBag";
 import Motion from "./Motion";
 import { crop, HERO, HERO_PHONE } from "./media";
 import { Letters, Row } from "./type";
 
-export default function Landing({ cats, items, cards }: { cats: Cat[]; items: Item[]; cards: Card[] }) {
+export default function Landing({ cats, items, best, cards }: { cats: Cat[]; items: Item[]; best: Best[]; cards: Card[] }) {
   const link = (c: Cat) => <Link key={c.key} href={`/category/${c.slug}`} className="ld-wide">{c.label}</Link>;
   return (
     <main className="ld" id="ld">
@@ -56,7 +57,7 @@ export default function Landing({ cats, items, cards }: { cats: Cat[]; items: It
             Soft layers that move with you all day long. Hoodies, tees, denim and fragrance for early mornings and late city nights.
           </p>
 
-          <a href="#looks" className="ld-video ld-crop" data-in="video" style={crop("group", [280, 187], [128, 86])} aria-label="See the looks">
+          <a href="#best-sellers" className="ld-video ld-crop" data-in="video" style={crop("group", [280, 187], [128, 86])} aria-label="See our best sellers">
             <span><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 12 7 0 14Z" /></svg></span>
           </a>
         </div>
@@ -66,21 +67,19 @@ export default function Landing({ cats, items, cards }: { cats: Cat[]; items: It
       </section>}
       />
 
-      <section className="ld-marquee" id="looks">
+      <section className="ld-marquee" id="best-sellers" aria-label="Best sellers">
         <div className="ld-panel">
           <Row text="FRESH FITS FOR" className="ld-row1" />
           <Row text="YOUR NEXT MOVE" className="ld-row2" />
-          <Link href="/category/all" className="ld-card">
-            {(["look1", "look2", "look3", "look4"] as const).map((l) => <span key={l} className="ld-look ld-crop" style={crop(l, [503, 699], [300, 417])} />)}
-            <span className="ld-arch" />
-            <span className="ld-head">
-              <span className="ld-tag" data-in="tag">Level up</span>
-              <span className="ld-h2" role="heading" aria-level={2} aria-label="With the latest in street wear">
-                <span className="ld-line" data-line="3" aria-hidden="true"><Letters text="WITH THE LATEST IN" className="ld-lt" /></span>
-                <span className="ld-line" data-line="4" aria-hidden="true"><Letters text="STREET" className="ld-lt" stencil /><Letters text=" WEAR" className="ld-lt" /></span>
-              </span>
-            </span>
-          </Link>
+          {best.length > 0 && <BestSellers items={best} />}
+          <div className="ld-head">
+            <span className="ld-tag" data-in="tag">Level up</span>
+            <h2 className="ld-h2" aria-label="Our best sellers">
+              <span className="ld-line" data-line="3" aria-hidden="true"><Letters text="OUR BEST " className="ld-lt" /></span>
+              <span className="ld-line" data-line="4" aria-hidden="true"><Letters text="SELLERS" className="ld-lt" stencil /></span>
+            </h2>
+            <Link href="/category/best-sellers" className="ld-pill ld-white" data-in="tag">Shop all</Link>
+          </div>
         </div>
       </section>
       <Motion />

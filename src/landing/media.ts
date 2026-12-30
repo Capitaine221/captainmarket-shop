@@ -7,7 +7,6 @@ export const HERO = { src: "/landing/hero-wide.webp", width: 3520, height: 1440 
 export const HERO_PHONE = { srcSet: "/landing/hero-tall.webp", width: 1200, height: 2133 };
 
 const COLLAGE = { url: `${HOST}c9f73963ce78c379e13c462897c31a9e51fd0ce8.webp`, w: 2048, h: 2048 };
-const MARQUEE = { url: `${HOST}9928961dcaf33bf76b0b8cb0a5950f7cad5e7d50-07a09b7a.webp`, w: 1744, h: 2336 };
 
 type Sheet = typeof COLLAGE;
 type Shot = { sheet: Sheet; cell: [x: number, y: number, w: number, h: number]; focus: [number, number] };
@@ -17,10 +16,6 @@ export const SHOTS = {
   face1: { sheet: COLLAGE, cell: [1452, 1186, 130, 130], focus: [0.5, 0.5] },
   face2: { sheet: COLLAGE, cell: [1200, 1146, 135, 135], focus: [0.5, 0.5] },
   face3: { sheet: COLLAGE, cell: [1690, 1150, 135, 135], focus: [0.5, 0.5] },
-  look1: { sheet: MARQUEE, cell: [0, 0, 866, 1159], focus: [0.5, 1] },
-  look2: { sheet: MARQUEE, cell: [878, 0, 866, 1159], focus: [0.5, 1] },
-  look3: { sheet: MARQUEE, cell: [0, 1172, 866, 1164], focus: [0.5, 1] },
-  look4: { sheet: MARQUEE, cell: [878, 1172, 866, 1164], focus: [0.5, 1] },
 } satisfies Record<string, Shot>;
 
 type Box = [w: number, h: number];

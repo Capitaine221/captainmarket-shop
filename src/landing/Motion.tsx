@@ -7,7 +7,6 @@ import { bezier, easing } from "./bezier";
 type Curve = [number, number, number, number];
 const FADE: Curve = [0.25, 0.6, 0.3, 1];
 const REVEAL: Curve = [0.3, 0, 0.2, 1];
-const LOOK_EVERY = 1270;
 
 /** Plays the whole landing: load sequence, wheel gliding and marquee. Leaves nothing behind when the page is left. */
 function play(root: HTMLElement) {
@@ -82,8 +81,21 @@ function play(root: HTMLElement) {
     rows[0].style.transform = `translate3d(${mod(d, loops[0]) - loops[0] + o}px,0,0)`;
     rows[1].style.transform = `translate3d(${o - mod(d, loops[1])}px,0,0)`;
   };
+  /** Best sellers run against the text behind them: the first row to the left, the second to the right. */
+  const lanes = all(".ld-lane").map((el, i) => ({ el, list: el.firstElementChild as HTMLElement, way: i ? 1 : -1, at: 0, loop: 0 }));
+  type LaneState = (typeof lanes)[number];
+  const place = (l: LaneState) => {
+    if (l.loop) l.list.style.transform = `translate3d(${mod(l.at, l.loop) - l.loop}px,0,0)`;
+  };
+  undo.push(() => lanes.forEach((l) => l.list.style.removeProperty("transform")));
   const onResize = () => {
     measure();
+    if (!still) lanes.forEach((l) => {
+      const before = l.loop;
+      l.loop = l.list.offsetWidth / 2;
+      if (before) l.at *= l.loop / before;
+      place(l);
+    });
     if (still) slide(0);
   };
   addEventListener("resize", onResize);
@@ -176,36 +188,72 @@ function play(root: HTMLElement) {
 
   /* Marquee */
   const marquee = one(".ld-marquee");
-  const looks = all(".ld-look");
+  const mouse = matchMedia("(hover: hover)");
+  lanes.forEach((l) => {
+    let held: number | null = null;
+    let x = 0;
+    const listen = <K extends keyof HTMLElementEventMap>(type: K, fn: (e: HTMLElementEventMap[K]) => void) => {
+      l.el.addEventListener(type, fn);
+      undo.push(() => l.el.removeEventListener(type, fn));
+    };
+    // A finger can push the row along; the page keeps the vertical swipes.
+    listen("pointerdown", (e) => {
+      if (e.pointerType === "mouse") return;
+      held = e.pointerId;
+      x = e.clientX;
+      l.el.dataset.held = "true";
+    });
+    listen("pointermove", (e) => {
+      if (e.pointerId !== held) return;
+      l.at += e.clientX - x;
+      x = e.clientX;
+      place(l);
+    });
+    const release = () => {
+      held = null;
+      delete l.el.dataset.held;
+    };
+    listen("pointerup", release);
+    listen("pointercancel", release);
+    listen("pointerleave", release);
+    // Tabbing to a card brings it to the middle, wherever the row has got to.
+    listen("focusin", (e) => {
+      const card = e.target as HTMLElement;
+      if (!card.matches(":focus-visible")) return;
+      const box = card.getBoundingClientRect();
+      l.at += innerWidth / 2 - (box.left + box.width / 2);
+      place(l);
+    });
+  });
+  const paused = (l: LaneState) => l.el.dataset.held || (mouse.matches && l.el.querySelector("a:hover")) || l.el.querySelector("a:focus-visible");
   let marqueeDone = false;
   let drifting = 0;
   const settled = (r: DOMRect, top: number, bottom: number) =>
     (r.top < innerHeight * top && r.bottom > innerHeight * bottom) || (r.top >= 0 && r.bottom <= innerHeight);
 
-  const cycle = (current: number) => {
-    const next = (current + 1) % looks.length;
-    later(() => {
-      looks[current].style.zIndex = "1";
-      looks[next].style.zIndex = "2";
-      strips(looks[next], 34 * unit(), 0, 200, [0.3, 0, 0.3, 1], () => {
-        looks[current].style.opacity = "0";
-      });
-      cycle(next);
-    }, LOOK_EVERY);
-  };
-  undo.push(() => looks.forEach((l) => l.removeAttribute("data-shown")));
+  let before = 0;
+  let top = 0;
 
   const tick = (now: number) => {
     if (gone) return;
     const r = marquee.getBoundingClientRect();
-    if (r.top < innerHeight && r.bottom > 0) slide(-r.top * 0.45 + (drifting ? (now - drifting) * 0.05 * unit() : 0));
+    if (r.top < innerHeight && r.bottom > 0) {
+      slide(-r.top * 0.45 + (drifting ? (now - drifting) * 0.05 * unit() : 0));
+      const time = Math.min(now - before, 64);
+      for (const l of lanes) {
+        if (paused(l)) continue;
+        l.at += l.way * (time * 0.045 * unit() + (top - r.top) * 0.25);
+        place(l);
+      }
+    }
+    before = now;
+    top = r.top;
     if (!marqueeDone && settled(r, 0.15, 0.4)) {
       marqueeDone = true;
       fade("tag", 0, 150);
       const end = Math.max(wipe(3, 150, 18), wipe(4, 180, 40));
       later(() => {
         drifting = performance.now();
-        cycle(0);
       }, end + 400);
     }
     requestAnimationFrame(tick);
