@@ -175,8 +175,6 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 .pc-cats .pc-title { min-height: 0; margin-bottom: calc(10 * var(--s)); font-size: calc(42 * var(--s)); }
 .pc-line { min-height: 2.8em; margin: 0 0 calc(14 * var(--s)); max-width: 24em; font-size: max(16 * var(--s), 13px); line-height: 1.4; color: var(--ink-2); transition: color .3s; } .is-active .pc-line { color: #fff; }
 .pc-cats .pc-row { flex-wrap: wrap; row-gap: 0; }
-.pc-cats.is-expanded .is-open .pc-pic { --hw: calc(500 * var(--s)); }
-.pc-cats .is-open .pc-hit { visibility: visible; } .pc .pc-cats .is-open .pc-hit:focus-visible { outline: 0; }
 @media (max-width: 768px) {
   /* All categories fit on one screen. */
   .pc.pc-in { display: flex; flex-direction: column; height: calc(var(--page, 100svh) - 16px); overflow: hidden; } .pc-in .pc-bar { position: relative; flex: none; }
