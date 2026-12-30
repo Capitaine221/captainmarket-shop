@@ -1,19 +1,21 @@
 import Link from "next/link";
 import Bar from "@/boutique/Bar";
-import type { Piece } from "@/boutique/pieces";
-import Showcase from "@/boutique/Showcase";
+import type { Card } from "@/boutique/cards";
+import Categories from "@/boutique/Categories";
 import type { Cat } from "@/storefront/catalog";
 import logo from "@/storefront/logo.png";
+import Duo from "./Duo";
 import LandingBag from "./LandingBag";
 import Motion from "./Motion";
 import { crop, HERO, HERO_PHONE } from "./media";
 import { Letters, Row } from "./type";
 
-export default function Landing({ cats, pieces }: { cats: Cat[]; pieces: Piece[] }) {
+export default function Landing({ cats, cards }: { cats: Cat[]; cards: Card[] }) {
   const link = (c: Cat) => <Link key={c.key} href={`/category/${c.slug}`} className="ld-wide">{c.label}</Link>;
   return (
     <main className="ld" id="ld">
-      <section className="ld-hero">
+      <Duo
+        first={<section className="ld-hero">
         <div className="ld-panel">
           <svg className="ld-notch" viewBox="0 0 560 61" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 0 C34 0 46 6 60 22 L78 44 C88 56 98 61 116 61 L444 61 C462 61 472 56 482 44 L500 22 C514 6 526 0 560 0 Z" />
@@ -58,11 +60,11 @@ export default function Landing({ cats, pieces }: { cats: Cat[]; pieces: Piece[]
             <span><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 12 7 0 14Z" /></svg></span>
           </a>
         </div>
-      </section>
-
-      <section className="ld-boutique" aria-label="Shop the collection">
-        <Showcase bar={<Bar cats={cats} />} cats={cats} pieces={pieces} />
-      </section>
+      </section>}
+        second={<section className="ld-boutique" aria-label="Shop by category">
+        <Categories bar={<Bar cats={cats} />} cards={cards} />
+      </section>}
+      />
 
       <section className="ld-marquee" id="looks">
         <div className="ld-panel">

@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { mixed, toPiece } from "@/boutique/pieces";
 import Stage from "@/boutique/Stage";
-import SortSelect from "@/components/SortSelect";
 import { prisma } from "@/lib/prisma";
 import { CATS } from "@/storefront/catalog";
 import { getStore, productInclude } from "@/storefront/store";
@@ -52,8 +51,6 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   return (
     <Stage
       key={`${slug}:${sort}`}
-      list={`${slug}:${sort}`}
-      sort={<SortSelect className="pc-select" />}
       title={data.title}
       line={data.line}
       tabs={tabs.map((t) => ({ href: `/category/${t.slug}`, label: t.label, on: t.slug === slug }))}

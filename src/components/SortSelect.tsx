@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 
-export const SORTS = [
+const OPTIONS = [
   { value: "featured", label: "Featured" },
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
@@ -27,7 +27,7 @@ export default function SortSelect({ className }: { className: string }) {
       aria-label="Sort products"
       className={className}
     >
-      {SORTS.map((o) => (
+      {OPTIONS.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
         </option>
