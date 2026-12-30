@@ -59,8 +59,8 @@ html:has(.ld), body:has(.ld) { background: #E4E4E0; }
 /* Duo.tsx fades one page out while the other scrolls into its place. */
 .ld-second { position: relative; }
 
-/* Both have a fixed height, so the browser can skip them while they are off screen. */
-.ld .ld-hero, .ld .ld-marquee { content-visibility: auto; contain-intrinsic-size: auto none; }
+/* Skipped while off screen; its height is fixed. Not done for the hero: its large photo would be prepared again on each return. */
+.ld .ld-marquee { content-visibility: auto; }
 
 /* Fresh Fits */
 .ld .ld-marquee { padding-block: calc(16 * var(--u)); } .ld-marquee, .ld-marquee .ld-panel { overflow: clip; } .ld-marquee .ld-panel { background: #171817; }
