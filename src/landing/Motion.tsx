@@ -221,8 +221,10 @@ function play(root: HTMLElement) {
       const card = e.target as HTMLElement;
       if (!card.matches(":focus-visible")) return;
       const box = card.getBoundingClientRect();
-      l.at += innerWidth / 2 - (box.left + box.width / 2);
-      place(l);
+      const now = new DOMMatrix(getComputedStyle(l.list).transform).e;
+      // Nothing sits left of the first card, so it stops near the edge instead of the middle.
+      l.at = Math.min(now + innerWidth / 2 - (box.left + box.width / 2), 40 * unit());
+      l.list.style.transform = `translate3d(${l.at}px,0,0)`;
     });
   });
   const paused = (l: LaneState) => l.el.dataset.held || (mouse.matches && l.el.querySelector("a:hover")) || l.el.querySelector("a:focus-visible");
