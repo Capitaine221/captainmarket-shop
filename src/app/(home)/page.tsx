@@ -4,6 +4,6 @@ import Landing from "@/landing/Landing";
 import { getStore } from "@/storefront/store";
 
 export default async function HomePage() {
-  const { products, cats } = await getStore();
-  return <Landing cats={cats} cards={toCards(cats, products.map(toPiece))} />;
+  const { products, items, cats } = await getStore();
+  return <Landing cats={cats} items={items} cards={toCards(cats, products.map(toPiece))} />;
 }

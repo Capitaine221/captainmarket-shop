@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import SortSelect from "@/components/SortSelect";
 import WishlistButton from "@/components/WishlistButton";
 import { useCart } from "@/lib/cart";
@@ -78,6 +79,24 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
     later(() => setPhase("grow"), 40);
     later(() => { setPhase("full"); el.querySelector<HTMLElement>(".pc-back")?.focus({ preventScroll: true }); }, quick ? 60 : 1100);
   }, [pieces]);
+
+  // A search result arrives as ?piece=…: its screen comes up, then the product opens as if it had been clicked.
+  const wanted = useSearchParams().get("piece");
+  useEffect(() => {
+    const i = wanted ? pieces.findIndex((p) => p.slug === wanted) : -1;
+    if (i < 0) return;
+    const ready = setTimeout(() => {
+      setActive(i);
+      if (isPhone()) stage.current?.querySelector(`[data-cell="${i}"]`)?.scrollIntoView({ block: "center", behavior: "instant" });
+    }, 0);
+    const go = setTimeout(() => {
+      const url = new URL(location.href);
+      url.searchParams.delete("piece");
+      history.replaceState(history.state, "", url);
+      show(i);
+    }, 350);
+    return () => { clearTimeout(ready); clearTimeout(go); };
+  }, [wanted, pieces, show]);
 
   const hide = useCallback(() => {
     if (open === null || phase === "closing") return;

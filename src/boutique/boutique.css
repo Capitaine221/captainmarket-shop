@@ -16,15 +16,31 @@
 html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 .pc-skip { position: absolute; left: 12px; top: -60px; z-index: 60; padding: 10px 16px; border-radius: 20px; background: #111; color: #fff; } .pc-skip:focus { top: 12px; }
 
-/* Side bar */
+/* Side bar. The header has no box of its own, so the phone bar can stick for the whole page. */
+.pc > header { display: contents; }
 .pc-bar { position: absolute; z-index: 20; inset: 0 auto 0 0; width: var(--bar); background: #fff; }
 .pc-logo { position: absolute; left: 50%; top: calc(100 * var(--s)); width: calc(150 * var(--s)); aspect-ratio: 1000 / 456; background: #111; mask-size: contain; mask-repeat: no-repeat; mask-position: center; transform: translate(-50%, -50%) rotate(90deg); }
 .pc-acts { position: absolute; left: 0; right: 0; bottom: calc(58 * var(--s)); display: flex; flex-direction: column; align-items: center; gap: calc(14 * var(--s)); }
 .pc-acts > a, .pc-acts > button { position: relative; display: grid; place-items: center; width: max(44 * var(--s), 36px); height: max(44 * var(--s), 36px); border-radius: 50%; background: #F1F1F1; color: #222; transition: background-color .3s, color .3s; }
-.pc-acts > a:hover, .pc-acts > button:hover { background: #111; color: #fff; } .pc-acts svg { width: 18px; height: 18px; }
-.pc-acts span { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #E0242C; color: #fff; font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; }
+.pc-acts > a:hover, .pc-acts > button:hover { background: #111; color: #fff; } .pc-acts > * > svg { width: 18px; height: 18px; }
+.pc-acts > * > span { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #E0242C; color: #fff; font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; }
 .pc :focus-visible { outline: 2px solid #111; outline-offset: 3px; }
-.pc .v-menu { background: #141414; color: #fff; } .pc .v-menu :focus-visible { outline-color: #fff; } .pc .v-menu-main a { font-weight: 600; letter-spacing: -.045em; }
+
+/* Side menu and search bar: both open over the page, which stays in view behind */
+@media (min-width: 769px) { html:has(.ld):has(dialog[open]) { overflow-y: visible; } }
+.pc dialog { border: 0; background: #fff; color: var(--ink); opacity: 0; transition: opacity .35s, translate .5s var(--out), overlay .5s allow-discrete, display .5s allow-discrete; } .pc dialog[open] { opacity: 1; translate: 0 0; }
+.pc dialog::backdrop { background: rgb(15 15 15 / .38); opacity: 0; transition: opacity .35s, overlay .5s allow-discrete, display .5s allow-discrete; } .pc dialog[open]::backdrop { opacity: 1; }
+.pc-x { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #F1F1F1; transition: background-color .3s, color .3s; } .pc-x:hover { background: #111; color: #fff; }
+.pc-menu { position: fixed; inset: 12px auto 12px 12px; width: min(360px, 100vw - 64px); height: auto; max-height: none; margin: 0; padding: 24px 26px 28px; border-radius: 24px; overflow-y: auto; overscroll-behavior: contain; translate: -40px 0; }
+.pc-menu .pc-x { position: absolute; top: 14px; right: 14px; } .pc-menu a { display: block; padding: 8px 0; font-size: 15px; color: var(--ink-2); } .pc-menu a:hover { color: #111; text-decoration: underline; text-underline-offset: .3em; }
+.pc-menu-main a { width: fit-content; padding: 5px 0; font-size: 32px; font-weight: 600; line-height: 1.15; letter-spacing: -.04em; color: var(--ink); } .pc-menu h2 { margin: 24px 0 4px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 500; color: #6B6B6B; }
+.pc-search { position: fixed; inset: 12px 0 auto; width: min(1080px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 24px); margin: 0 auto; padding: 12px 14px 12px 24px; border-radius: 34px; overflow-y: auto; overscroll-behavior: contain; translate: 0 -40px; }
+.pc-search form { display: flex; align-items: center; gap: 14px; } .pc-search form > svg { flex: none; } .pc-search input { flex: 1; min-width: 0; height: 44px; border: 0; background: none; outline: 0; font: 400 20px/1 var(--f-inter), sans-serif; letter-spacing: -.02em; } .pc .pc-search input:focus-visible { outline: 0; } .pc-search input::placeholder { color: #6B6B6B; }
+.pc-count { margin: 12px 0; font-size: 14px; color: var(--ink-2); }
+.pc-search ul { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 0 10px 10px 0; padding: 0; list-style: none; } .pc-search li a { display: block; font-size: 14px; line-height: 1.35; } .pc-search li span { position: relative; display: block; aspect-ratio: 1; margin-bottom: 8px; border-radius: 16px; background: #F3F3F1; overflow: hidden; } .pc-search li img { object-fit: contain; padding: 10%; transition: scale .4s var(--out); } .pc-search li a:hover img { scale: 1.07; } .pc-search li b { display: block; margin-top: 2px; font-weight: 500; }
+@starting-style { .pc dialog[open], .pc dialog[open]::backdrop { opacity: 0; } .pc .pc-menu[open] { translate: -40px 0; } .pc .pc-search[open] { translate: 0 -40px; } }
+@media (max-width: 900px) { .pc-search ul { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 520px) { .pc-search { padding-left: 18px; border-radius: 28px; } .pc-search ul { grid-template-columns: repeat(2, 1fr); } }
 
 /* Stage */
 .pc-stage { --lay: .9s; position: absolute; inset: 0 0 0 var(--bar); overflow: hidden; } .pc-stage.is-closing { --lay: .8s; }

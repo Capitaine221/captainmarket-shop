@@ -2,7 +2,7 @@ import Link from "next/link";
 import Bar from "@/boutique/Bar";
 import type { Card } from "@/boutique/cards";
 import Categories from "@/boutique/Categories";
-import type { Cat } from "@/storefront/catalog";
+import type { Cat, Item } from "@/storefront/catalog";
 import logo from "@/storefront/logo.png";
 import Duo from "./Duo";
 import LandingBag from "./LandingBag";
@@ -10,7 +10,7 @@ import Motion from "./Motion";
 import { crop, HERO, HERO_PHONE } from "./media";
 import { Letters, Row } from "./type";
 
-export default function Landing({ cats, cards }: { cats: Cat[]; cards: Card[] }) {
+export default function Landing({ cats, items, cards }: { cats: Cat[]; items: Item[]; cards: Card[] }) {
   const link = (c: Cat) => <Link key={c.key} href={`/category/${c.slug}`} className="ld-wide">{c.label}</Link>;
   return (
     <main className="ld" id="ld">
@@ -62,7 +62,7 @@ export default function Landing({ cats, cards }: { cats: Cat[]; cards: Card[] })
         </div>
       </section>}
         second={<section className="ld-boutique" aria-label="Shop by category">
-        <Categories bar={<Bar cats={cats} />} cards={cards} />
+        <Categories bar={<Bar cats={cats} items={items} />} cards={cards} />
       </section>}
       />
 

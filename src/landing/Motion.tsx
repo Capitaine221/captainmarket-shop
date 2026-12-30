@@ -144,7 +144,13 @@ function play(root: HTMLElement) {
   };
   let position = scrollY;
   const onWheel = (e: WheelEvent) => {
-    if (e.ctrlKey || e.defaultPrevented || useCart.getState().drawerOpen || document.querySelector("dialog[open]")) return;
+    if (e.ctrlKey || e.defaultPrevented || useCart.getState().drawerOpen) return;
+    // The page stays put behind an open menu or search bar.
+    const dialog = document.querySelector("dialog[open]");
+    if (dialog) {
+      if (dialog === e.target || !dialog.contains(e.target as Node)) e.preventDefault();
+      return;
+    }
     if ((e.target as Element | null)?.closest?.(".pop-corner, .pc-desc")) return;
     e.preventDefault();
     const by = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);

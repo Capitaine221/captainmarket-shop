@@ -21,12 +21,12 @@ export const revalidate = 300;
 
 /** The shop page has its own frame and side bar; the bag and the pop-ups are the same as everywhere. */
 export default async function BoutiqueLayout({ children }: { children: React.ReactNode }) {
-  const [{ cats }, popups] = await Promise.all([getStore(), getPopups()]);
+  const [{ cats, items }, popups] = await Promise.all([getStore(), getPopups()]);
   return (
     <div lang="en" className={`${archivo.variable} ${inter.variable}`}>
       <div className="pc">
         <a href="#main" className="pc-skip">Skip to content</a>
-        <header><Bar cats={cats} /></header>
+        <header><Bar cats={cats} items={items} /></header>
         <main id="main">{children}</main>
       </div>
       <div className={`velours ld-shop ${serif.variable} ${sans.variable}`}>
