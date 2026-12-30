@@ -9,7 +9,7 @@ const OPTIONS = [
   { value: "title-asc", label: "Alphabetically: A-Z" },
 ];
 
-export default function SortSelect() {
+export default function SortSelect({ className }: { className: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -24,7 +24,8 @@ export default function SortSelect() {
         else params.set("sort", e.target.value);
         router.push(`${pathname}?${params.toString()}`);
       }}
-      className="bg-ink border border-line rounded-btn px-3 py-2 text-sm text-cream"
+      aria-label="Sort products"
+      className={className}
     >
       {OPTIONS.map((o) => (
         <option key={o.value} value={o.value}>

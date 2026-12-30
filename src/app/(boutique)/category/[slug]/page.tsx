@@ -1,10 +1,9 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import SortSelect from "@/components/SortSelect";
+import { toPiece } from "@/boutique/pieces";
+import Stage from "@/boutique/Stage";
 import { prisma } from "@/lib/prisma";
-import { CATS, focus, keyForSlug, mix, portrait, toItem } from "@/storefront/catalog";
-import { productInclude } from "@/storefront/store";
-import { Grid } from "@/storefront/ui";
+import { CATS, mix, toItem } from "@/storefront/catalog";
+import { getStore, productInclude } from "@/storefront/store";
 
 function sortProducts<T extends { title: string; variants: { priceCents: number }[] }>(products: T[], sort: string) {
   const minPrice = (p: T) => (p.variants.length ? Math.min(...p.variants.map((v) => v.priceCents)) : 0);
@@ -40,28 +39,23 @@ async function load(slug: string) {
 export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ sort?: string }> }) {
   const { slug } = await params;
   const { sort = "featured" } = await searchParams;
-  const data = await load(slug);
+  const [data, { cats }] = await Promise.all([load(slug), getStore()]);
   if (!data) notFound();
 
-  const sorted = sortProducts(data.products, sort).map(toItem);
-  const items = slug === "all" && sort === "featured" ? mix(sorted) : sorted;
+  const sorted = sortProducts(data.products, sort);
+  const byId = new Map(sorted.map((p) => [p.id, p]));
+  const products = slug === "all" && sort === "featured" ? mix(sorted.map(toItem)).map((i) => byId.get(i.id)!) : sorted;
+  const tabs = [{ slug: "all", label: "Everything" }, ...cats];
+  // A brand collection has no tab of its own, so it gets one while it is open.
+  if (!tabs.some((t) => t.slug === slug)) tabs.splice(1, 0, { slug, label: data.title });
 
   return (
-    <>
-      <section className="c-head">
-        <div>
-          <h1>{data.title}</h1>
-          {data.line && <p>{data.line}</p>}
-        </div>
-        <div><Image src={portrait(keyForSlug(slug))} alt="" fill priority style={focus(keyForSlug(slug))} sizes="(min-width: 900px) 50vw, 100vw" /></div>
-      </section>
-      <section className="pieces">
-        <div className="c-tools">
-          <p>{items.length} {items.length === 1 ? "piece" : "pieces"}</p>
-          <SortSelect />
-        </div>
-        {items.length ? <Grid items={items} /> : <p className="c-empty">Nothing here right now. New pieces are added regularly.</p>}
-      </section>
-    </>
+    <Stage
+      key={`${slug}:${sort}`}
+      title={data.title}
+      line={data.line}
+      tabs={tabs.map((t) => ({ href: `/category/${t.slug}`, label: t.label, on: t.slug === slug }))}
+      pieces={products.map(toPiece)}
+    />
   );
 }
