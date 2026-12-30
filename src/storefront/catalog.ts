@@ -9,7 +9,7 @@ export const CATS: Cat[] = [
   { key: "tees", slug: "t-shirts", label: "T-Shirts", line: "Heavy cotton and considered cuts." },
   { key: "hoodies", slug: "hoodies", label: "Hoodies", line: "Full zips and pullovers with real weight to them." },
   { key: "shorts", slug: "shorts-collection", label: "Shorts", line: "Easy fits for warm days." },
-  { key: "pants", slug: "pants-collectoin", label: "Pants", line: "Denim in every shade." },
+  { key: "pants", slug: "pants-collectoin", label: "Pants", line: "Comfort you can wear anywhere." },
   { key: "perfumes", slug: "luxury-perfumes", label: "Perfumes", line: "The last layer you put on, and the one they remember." },
   { key: "jackets", slug: "jackets", label: "Jackets", line: "Outer layers for the cold months." },
   { key: "sneakers", slug: "sneakers", label: "Sneakers", line: "Pairs worth keeping clean." },

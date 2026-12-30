@@ -9,12 +9,12 @@ const FACES: Partial<Record<CatKey, [slug: string, colour: string]>> = {
   tees: ["b4p3-red-camo-ape-head-tee-075955", "#B8323A"],
   hoodies: ["b4p3-double-hood-shark-full-zip-hoodie-662515", "#5E7131"],
   shorts: ["light-blue-washed-double-layer-denim-jorts-515251", "#B5531B"],
-  pants: ["purpl3-jeans-pants-10-options-730099", "#3F6FA8"],
+  pants: ["purpl3-jeans-pants-10-options-730099", "#0A45B0"],
   perfumes: ["valentino-born-in-roma-women-perfumes-100ml-5-options-603187", "#C23A86"],
 };
 
 /** Categories shown on a model. The others keep their product until they get their photo. */
-const PHOTOS: Partial<Record<CatKey, string>> = { tees: "/landing/cat-tees.webp", hoodies: "/landing/cat-hoodies.webp", shorts: "/landing/cat-shorts.webp" };
+const PHOTOS: Partial<Record<CatKey, string>> = { tees: "/landing/cat-tees.webp", hoodies: "/landing/cat-hoodies.webp", shorts: "/landing/cat-shorts.webp", pants: "/landing/cat-pants.webp" };
 
 export function toCards(cats: Cat[], pieces: Piece[]): Card[] {
   return cats.map((c) => {
