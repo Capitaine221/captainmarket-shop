@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import SortSelect from "@/components/SortSelect";
 import WishlistButton from "@/components/WishlistButton";
 import { useCart } from "@/lib/cart";
 import { screens, type Piece, type PieceVariant } from "./pieces";
@@ -38,7 +37,18 @@ function firstChoice(p: Piece): Choice {
 
 const same = (a: (string | null)[], b: (string | null)[]) => a.every((x, i) => x === b[i]);
 
-export default function Stage({ title, line, tabs, pieces }: { title: string; line: string | null; tabs: { href: string; label: string; on: boolean }[]; pieces: Piece[] }) {
+type Tab = { href: string; label: string; on: boolean; pick?: () => void };
+type Props = {
+  title: string; line: string | null; tabs: Tab[]; sort: ReactNode; pieces: Piece[];
+  /** Names the current selection; a new one starts again from the first product. */
+  list: string;
+  /** As a section of a longer page, the wheel and the arrow keys keep scrolling that page. */
+  embedded?: boolean;
+  /** Where phones find the rest of an embedded list. */
+  all?: string;
+};
+
+export default function Stage({ title, line, tabs, sort, pieces, list, embedded = false, all }: Props) {
   const groups = useMemo(() => screens(pieces), [pieces]);
   const starts = useMemo(() => groups.map((_, g) => groups.slice(0, g).reduce((n, x) => n + x.length, 0)), [groups]);
   const phone = useSyncExternalStore(onPhone, isPhone, () => false);
@@ -48,6 +58,8 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
   const [phase, setPhase] = useState<"" | "grow" | "full" | "closing">("");
   const [choice, setChoice] = useState<Choice>({ values: [], shot: null, qty: 1 });
   const [added, setAdded] = useState(false);
+  const [listed, setListed] = useState(list);
+  if (listed !== list) { setListed(list); setActive(0); }
   const page = Math.max(0, starts.findLastIndex((s) => s <= active));
 
   const stage = useRef<HTMLDivElement>(null);
@@ -118,8 +130,9 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
         return;
       }
       if (t.closest("select, input, textarea")) return;
+      if (embedded && !stage.current?.contains(t)) return;
       const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-      if (step && !(phone && e.key.length > 7)) {
+      if (step && !(embedded && /Up|Down/.test(e.key))) {
         const next = Math.min(pieces.length - 1, Math.max(0, active + step));
         e.preventDefault();
         setActive(next);
@@ -143,6 +156,7 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
       el.querySelectorAll("[data-cell]").forEach((c) => io.observe(c));
       return () => io.disconnect();
     }
+    if (embedded) return;
     const onWheel = (e: WheelEvent) => {
       const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       if (e.ctrlKey || Math.abs(d) < 12 || e.timeStamp - turned.current < 1000) return;
@@ -151,7 +165,7 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
     };
     el.addEventListener("wheel", onWheel, { passive: true });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [phone, open, page, go]);
+  }, [phone, open, page, go, embedded, pieces]);
 
   // The product leans towards the pointer, and eases back once it stops.
   const lean = useRef({ tx: 0, ty: 0, x: 0, y: 0, frame: 0 });
@@ -204,12 +218,12 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
       onPointerMove={onMove}
       onPointerLeave={(e) => { if (e.pointerType !== "mouse" || phone) return; follow(0, 0); if (open === null) setActive(starts[page] ?? 0); }}
     >
-      <h1 className="pc-sr">{title}</h1>
+      {embedded ? <h2 className="pc-sr">{title}</h2> : <h1 className="pc-sr">{title}</h1>}
       <div className="pc-tools" inert={open !== null}>
         <nav aria-label="Categories" className="pc-tabs">
-          {tabs.map((t) => <Link key={t.href} href={t.href} aria-current={t.on ? "page" : undefined}>{t.label}</Link>)}
+          {tabs.map((t) => <Link key={t.href} href={t.href} aria-current={t.on ? (t.pick ? "true" : "page") : undefined} onClick={t.pick && ((e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); t.pick!(); })}>{t.label}</Link>)}
         </nav>
-        <div className="pc-sort"><SortSelect className="pc-select" /></div>
+        <div className="pc-sort">{sort}</div>
         {groups.length > 1 && (
           <div className="pc-pager" role="group" aria-label="Pages">
             <button type="button" onClick={() => go(page - 1)} disabled={page === 0} aria-label="Previous products"><Chevron back /></button>
@@ -245,7 +259,7 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
                         // Other views only load once the product is open.
                         if (n > 0 && !isOpen) return null;
                         const on = isOpen ? s.url === choice.shot : n === 0;
-                        return <Image key={s.url} src={s.src} alt={n === 0 ? p.title : ""} fill sizes="(max-width: 768px) 70vw, 460px" draggable={false} data-on={on} data-cut={s.cut} loading={g <= page + 1 ? "eager" : "lazy"} />;
+                        return <Image key={s.url} src={s.src} alt={n === 0 ? p.title : ""} fill sizes="(max-width: 768px) 70vw, 460px" draggable={false} data-on={on} data-cut={s.cut} loading={!embedded && g <= page + 1 ? "eager" : "lazy"} />;
                       })}
                     </div></div>
                     <div className="pc-info">
@@ -273,6 +287,7 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
           </div>
         ))}
       </div>
+      {all && groups.length > 2 && <Link href={all} className="pc-rest">See all {pieces.length} products</Link>}
       {line && <p className="pc-sr">{line}</p>}
     </div>
   );
@@ -342,7 +357,7 @@ function Detail({ p, choice, variant, added, pick, setChoice, add }: {
 
 /** Throws a small copy of the product into the bag, on an arc. */
 function toss(from: HTMLElement | null | undefined) {
-  const bag = document.querySelector<HTMLElement>("[data-basket]");
+  const bag = from?.closest(".pc")?.querySelector<HTMLElement>("[data-basket]");
   const pic = from?.querySelector<HTMLImageElement>('.pc-pic img[data-on="true"]');
   if (!bag || !pic || reduced()) return;
   const a = pic.getBoundingClientRect(), b = bag.getBoundingClientRect();

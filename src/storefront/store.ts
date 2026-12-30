@@ -17,7 +17,7 @@ export const getStore = cache(async () => {
     include: productInclude,
   });
   const items = products.map(toItem);
-  return { items, cats: CATS.filter((c) => items.some((i) => i.cat === c.key)) };
+  return { products, items, cats: CATS.filter((c) => items.some((i) => i.cat === c.key)) };
 });
 
 /** Active pop-ups, newest first. A failure here must never take the shop down with it. */

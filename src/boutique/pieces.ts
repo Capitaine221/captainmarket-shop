@@ -1,5 +1,5 @@
 import { effectivePriceCents, formatCents } from "@/lib/money";
-import { CATS, cleanTitle, cutout, toItem, type RawProduct, type RawVariant } from "@/storefront/catalog";
+import { CATS, cleanTitle, cutout, mix, toItem, type CatKey, type RawProduct, type RawVariant } from "@/storefront/catalog";
 import looks from "./looks.json";
 
 const LOOKS = looks as unknown as Record<string, [word: string, colour: string]>;
@@ -16,6 +16,8 @@ export type PieceVariant = { id: string; title: string; cents: number; price: st
 export type Piece = {
   id: string;
   slug: string;
+  cat: CatKey;
+  cents: number;
   title: string;
   name: string;
   brand: string;
@@ -59,6 +61,8 @@ export function toPiece(p: FullProduct): Piece {
   return {
     id: p.id,
     slug: p.slug,
+    cat: item.cat,
+    cents: Math.min(...p.variants.map(effectivePriceCents)),
     title,
     name,
     brand: brand && !short ? brand : label,
@@ -87,6 +91,12 @@ export function toPiece(p: FullProduct): Piece {
       imageUrl: v.imageUrl ?? null,
     })),
   };
+}
+
+/** Puts products in the storefront's mixed order, one category after the other. */
+export function mixed<T extends FullProduct>(products: T[]): T[] {
+  const byId = new Map(products.map((p) => [p.id, p]));
+  return mix(products.map(toItem)).map((i) => byId.get(i.id)!);
 }
 
 /** Screens of four columns. A single leftover would sit alone, so the last two screens share instead. */

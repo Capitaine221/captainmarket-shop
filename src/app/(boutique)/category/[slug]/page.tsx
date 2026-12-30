@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
-import { toPiece } from "@/boutique/pieces";
+import { mixed, toPiece } from "@/boutique/pieces";
 import Stage from "@/boutique/Stage";
+import SortSelect from "@/components/SortSelect";
 import { prisma } from "@/lib/prisma";
-import { CATS, mix, toItem } from "@/storefront/catalog";
+import { CATS } from "@/storefront/catalog";
 import { getStore, productInclude } from "@/storefront/store";
 
 function sortProducts<T extends { title: string; variants: { priceCents: number }[] }>(products: T[], sort: string) {
@@ -43,8 +44,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   if (!data) notFound();
 
   const sorted = sortProducts(data.products, sort);
-  const byId = new Map(sorted.map((p) => [p.id, p]));
-  const products = slug === "all" && sort === "featured" ? mix(sorted.map(toItem)).map((i) => byId.get(i.id)!) : sorted;
+  const products = slug === "all" && sort === "featured" ? mixed(sorted) : sorted;
   const tabs = [{ slug: "all", label: "Everything" }, ...cats];
   // A brand collection has no tab of its own, so it gets one while it is open.
   if (!tabs.some((t) => t.slug === slug)) tabs.splice(1, 0, { slug, label: data.title });
@@ -52,6 +52,8 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   return (
     <Stage
       key={`${slug}:${sort}`}
+      list={`${slug}:${sort}`}
+      sort={<SortSelect className="pc-select" />}
       title={data.title}
       line={data.line}
       tabs={tabs.map((t) => ({ href: `/category/${t.slug}`, label: t.label, on: t.slug === slug }))}

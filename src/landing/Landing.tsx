@@ -1,4 +1,7 @@
 import Link from "next/link";
+import Bar from "@/boutique/Bar";
+import type { Piece } from "@/boutique/pieces";
+import Showcase from "@/boutique/Showcase";
 import type { Cat } from "@/storefront/catalog";
 import logo from "@/storefront/logo.png";
 import LandingBag from "./LandingBag";
@@ -6,7 +9,7 @@ import Motion from "./Motion";
 import { crop, HERO, HERO_PHONE } from "./media";
 import { Letters, Row } from "./type";
 
-export default function Landing({ cats }: { cats: Cat[] }) {
+export default function Landing({ cats, pieces }: { cats: Cat[]; pieces: Piece[] }) {
   const link = (c: Cat) => <Link key={c.key} href={`/category/${c.slug}`} className="ld-wide">{c.label}</Link>;
   return (
     <main className="ld" id="ld">
@@ -57,21 +60,8 @@ export default function Landing({ cats }: { cats: Cat[] }) {
         </div>
       </section>
 
-      <section className="ld-collage" aria-label="Lookbook">
-        <div className="ld-panel">
-          <div className="ld-frame">
-            <div className="ld-side-l ld-crop" data-in="side" style={crop("left", [218, 287], [108, 164])} />
-            <div className="ld-side-r ld-crop" data-in="side" style={crop("right", [212, 281], [126, 168])} />
-            <h2 className="ld-outline" data-in="side"><span>CAPTAIN</span></h2>
-            <Link href="/category/hoodies" className="ld-center" aria-label="Shop hoodies">
-              <span className="ld-crop" data-in="center" style={crop("center", [380, 534], [230, 324])} />
-            </Link>
-            <p className="ld-p1" data-in="side">
-              Warm hands, loose shoulders. Our hoodies and full zips hold heat without extra bulk, so you stay easy through the coldest days
-            </p>
-            <p className="ld-p2" data-in="side">Washed denim for every body, made for icy mornings and warm evenings.</p>
-          </div>
-        </div>
+      <section className="ld-boutique" aria-label="Shop the collection">
+        <Showcase bar={<Bar cats={cats} />} cats={cats} pieces={pieces} />
       </section>
 
       <section className="ld-marquee" id="looks">

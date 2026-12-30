@@ -13,9 +13,6 @@ type Sheet = typeof COLLAGE;
 type Shot = { sheet: Sheet; cell: [x: number, y: number, w: number, h: number]; focus: [number, number] };
 
 export const SHOTS = {
-  center: { sheet: COLLAGE, cell: [29, 28, 982, 982], focus: [0.5, 0.2] },
-  left: { sheet: COLLAGE, cell: [1036, 28, 982, 982], focus: [0.5, 0.3] },
-  right: { sheet: COLLAGE, cell: [29, 1036, 982, 982], focus: [0.5, 0.45] },
   group: { sheet: COLLAGE, cell: [1036, 1036, 982, 983], focus: [0.5, 0.62] },
   face1: { sheet: COLLAGE, cell: [1452, 1186, 130, 130], focus: [0.5, 0.5] },
   face2: { sheet: COLLAGE, cell: [1200, 1146, 135, 135], focus: [0.5, 0.5] },

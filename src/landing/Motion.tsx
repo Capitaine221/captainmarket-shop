@@ -9,7 +9,7 @@ const FADE: Curve = [0.25, 0.6, 0.3, 1];
 const REVEAL: Curve = [0.3, 0, 0.2, 1];
 const LOOK_EVERY = 1270;
 
-/** Plays the whole landing: load sequence, wheel gliding, collage and marquee. Leaves nothing behind when the page is left. */
+/** Plays the whole landing: load sequence, wheel gliding and marquee. Leaves nothing behind when the page is left. */
 function play(root: HTMLElement) {
   const all = <T extends HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
   const one = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
@@ -70,17 +70,9 @@ function play(root: HTMLElement) {
     return delay + (letters.length - 1) * step + 110;
   };
 
-  /* The outlined word always spans the same width, whatever the font does. */
-  const fit = () => {
-    const word = one(".ld-outline > span");
-    word.style.letterSpacing = "0px";
-    const target = (phone.matches ? 370 : 1384) * unit();
-    word.style.letterSpacing = `${(target - word.getBoundingClientRect().width) / 6}px`;
-  };
   const rows = [one(".ld-row1"), one(".ld-row2")];
   let loops = [0, 0];
   const measure = () => {
-    fit();
     loops = rows.map((r) => r.offsetWidth / 6);
   };
   const mod = (a: number, n: number) => ((a % n) + n) % n;
@@ -153,7 +145,7 @@ function play(root: HTMLElement) {
   let position = scrollY;
   const onWheel = (e: WheelEvent) => {
     if (e.ctrlKey || e.defaultPrevented || useCart.getState().drawerOpen || document.querySelector("dialog[open]")) return;
-    if ((e.target as Element | null)?.closest?.(".pop-corner")) return;
+    if ((e.target as Element | null)?.closest?.(".pop-corner, .pc-desc")) return;
     e.preventDefault();
     const by = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
     if (!gliding) target = position = scrollY;
@@ -176,11 +168,9 @@ function play(root: HTMLElement) {
     removeEventListener("pointerdown", letGo);
   });
 
-  /* Collage and marquee */
-  const collage = one(".ld-collage");
+  /* Marquee */
   const marquee = one(".ld-marquee");
   const looks = all(".ld-look");
-  let collageDone = false;
   let marqueeDone = false;
   let drifting = 0;
   const settled = (r: DOMRect, top: number, bottom: number) =>
@@ -201,11 +191,6 @@ function play(root: HTMLElement) {
 
   const tick = (now: number) => {
     if (gone) return;
-    if (!collageDone && settled(collage.getBoundingClientRect(), 0.18, 0.3)) {
-      collageDone = true;
-      strips(one('[data-in="center"]'), 40 * unit(), 0, 470, REVEAL);
-      fade("side", 0, 500, [0.45, 0, 0.35, 1]);
-    }
     const r = marquee.getBoundingClientRect();
     if (r.top < innerHeight && r.bottom > 0) slide(-r.top * 0.45 + (drifting ? (now - drifting) * 0.05 * unit() : 0));
     if (!marqueeDone && settled(r, 0.15, 0.4)) {

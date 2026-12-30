@@ -1,7 +1,8 @@
+import { mixed, toPiece } from "@/boutique/pieces";
 import Landing from "@/landing/Landing";
 import { getStore } from "@/storefront/store";
 
 export default async function HomePage() {
-  const { cats } = await getStore();
-  return <Landing cats={cats} />;
+  const { products, cats } = await getStore();
+  return <Landing cats={cats} pieces={mixed(products).map(toPiece)} />;
 }
