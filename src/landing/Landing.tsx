@@ -34,9 +34,9 @@ export default function Landing({ cats }: { cats: Cat[] }) {
             <img {...HERO} alt="Tattooed man in a black hoodie, gold chain and baggy dark jeans, showing his grillz in an empty car park" fetchPriority="high" data-in="athlete" />
           </picture>
 
-          <h1 className="ld-h1" aria-label="Gear up every season, every workout!">
-            <span className="ld-line" data-line="1" aria-hidden="true"><Letters text="GEAR UP EVERY SEASON" className="ld-lt" /></span>
-            <span className="ld-line" data-line="2" aria-hidden="true"><Letters text="EVERY " className="ld-lt" /><Letters text="WORKOUT!" className="ld-lt" stencil /></span>
+          <h1 className="ld-h1" aria-label="Wear it loud">
+            <span className="ld-line" data-line="1" aria-hidden="true"><Letters text="WEAR IT " className="ld-lt" /></span>
+            <span className="ld-line" data-line="2" aria-hidden="true"><Letters text="LOUD" className="ld-lt" stencil /></span>
           </h1>
 
           <div className="ld-ctas" data-in="ctas">
@@ -62,7 +62,7 @@ export default function Landing({ cats }: { cats: Cat[] }) {
           <div className="ld-frame">
             <div className="ld-side-l ld-crop" data-in="side" style={crop("left", [218, 287], [108, 164])} />
             <div className="ld-side-r ld-crop" data-in="side" style={crop("right", [212, 281], [126, 168])} />
-            <h2 className="ld-outline" data-in="side"><span>WORKOUT</span></h2>
+            <h2 className="ld-outline" data-in="side"><span>CAPTAIN</span></h2>
             <Link href="/category/hoodies" className="ld-center" aria-label="Shop hoodies">
               <span className="ld-crop" data-in="center" style={crop("center", [380, 534], [230, 324])} />
             </Link>
@@ -77,15 +77,15 @@ export default function Landing({ cats }: { cats: Cat[] }) {
       <section className="ld-marquee" id="looks">
         <div className="ld-panel">
           <Row text="FRESH FITS FOR" className="ld-row1" />
-          <Row text="YOUR NEXT WORKOUT" className="ld-row2" />
+          <Row text="YOUR NEXT MOVE" className="ld-row2" />
           <Link href="/category/all" className="ld-card">
             {(["look1", "look2", "look3", "look4"] as const).map((l) => <span key={l} className="ld-look ld-crop" style={crop(l, [503, 699], [300, 417])} />)}
             <span className="ld-arch" />
             <span className="ld-head">
               <span className="ld-tag" data-in="tag">Level up</span>
-              <span className="ld-h2" role="heading" aria-level={2} aria-label="With the latest in workout wear">
+              <span className="ld-h2" role="heading" aria-level={2} aria-label="With the latest in street wear">
                 <span className="ld-line" data-line="3" aria-hidden="true"><Letters text="WITH THE LATEST IN" className="ld-lt" /></span>
-                <span className="ld-line" data-line="4" aria-hidden="true"><Letters text="WORKOUT" className="ld-lt" stencil /><Letters text=" WEAR" className="ld-lt" /></span>
+                <span className="ld-line" data-line="4" aria-hidden="true"><Letters text="STREET" className="ld-lt" stencil /><Letters text=" WEAR" className="ld-lt" /></span>
               </span>
             </span>
           </Link>

@@ -121,10 +121,10 @@ function play(root: HTMLElement) {
     fade("video", 1130, 550);
     fade("copy", 1240, 350);
     fade("ctas", 1370, 500);
-    wipe(1, 1540, 18);
-    let t = wipe(2, 1570, 40) + 150;
+    wipe(1, 1540, 22);
+    let t = wipe(2, 1690, 55) + 150;
     const word = all('[data-line="2"] > .ld-st');
-    const tail = word.slice(3);
+    const tail = word.slice(1);
     const show = (el: HTMLElement, on: boolean) => () => {
       el.style.visibility = on ? "" : "hidden";
     };

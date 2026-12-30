@@ -44,7 +44,7 @@ html:has(.ld), body:has(.ld) { background: #E4E4E0; }
 .ld-hero .ld-sign, .ld-hero .ld-bag { background: #fff; color: var(--ink); } .ld-hero :is(.ld-sign, .ld-bag):hover { background: var(--accent); }
 .ld-hero .ld-bag span { background: var(--accent); }
 .ld-hero :focus-visible { outline-color: var(--accent); }
-.ld-h1 { position: absolute; z-index: 4; color: #fff; top: calc(106 * var(--u)); left: 0; width: 100%; font-size: calc(64.5 * var(--u)); font-weight: 760; }
+.ld-h1 { position: absolute; z-index: 4; color: #fff; top: calc(112 * var(--u)); left: 0; width: 100%; display: flex; justify-content: center; font-size: calc(110 * var(--u)); font-weight: 760; }
 .ld-ctas { position: absolute; z-index: 5; top: calc(248 * var(--u)); left: 0; width: 100%; display: flex; justify-content: center; gap: calc(8 * var(--u)); pointer-events: none; } .ld-ctas a { pointer-events: auto; }
 .ld-faces { position: absolute; z-index: 3; top: calc(578 * var(--u)); left: calc(40 * var(--uw)); display: flex; } .ld-faces span { width: calc(45 * var(--u)); height: calc(45 * var(--u)); margin-right: calc(-13 * var(--u)); border: calc(2 * var(--u)) solid #E4E4E0; border-radius: 50%; }
 .ld-copy, .ld-p1, .ld-p2 { color: var(--muted); letter-spacing: -.01em; }
@@ -103,7 +103,7 @@ html:has(.ld-shop) { background: #E4E4E0; }
   .ld-logo { top: calc(1 * var(--u)); width: calc(64 * var(--u)); height: calc(29 * var(--u)); margin-left: calc(-32 * var(--u)); }
   .ld-nav { font-size: calc(11 * var(--u)); } .ld-nav-l { top: calc(20 * var(--u)); left: calc(16 * var(--u)); gap: calc(14 * var(--u)); } .ld-nav-r { top: calc(8 * var(--u)); right: calc(10 * var(--u)); }
   .ld-bag { width: calc(34 * var(--u)); height: calc(34 * var(--u)); } .ld-bag svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); } .ld-bag::after { content: ""; position: absolute; inset: calc(-6 * var(--u)); }
-  .ld-h1 { top: calc(70 * var(--u)); font-size: calc(28.5 * var(--u)); }
+  .ld-h1 { top: calc(76 * var(--u)); font-size: calc(48 * var(--u)); }
   .ld-ctas { top: calc(148 * var(--u)); } .ld-pill { height: calc(38 * var(--u)); padding: 0 calc(16 * var(--u)); font-size: calc(11.5 * var(--u)); }
   .ld-faces { top: auto; bottom: calc(150 * var(--u)); left: calc(14 * var(--u)); } .ld-faces span { width: calc(34 * var(--u)); height: calc(34 * var(--u)); margin-right: calc(-10 * var(--u)); }
   .ld-copy { display: none; }

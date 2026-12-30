@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 /** Where the stencil cut crosses each letter: "v" runs top to bottom, "h" side to side, at a percentage of the letter box. */
 const CUTS: Record<string, ["v" | "h", number]> = {
   W: ["v", 50], O: ["v", 50], R: ["v", 29], K: ["v", 27], U: ["v", 50], T: ["h", 21], F: ["v", 29], E: ["v", 29], S: ["v", 50],
-  H: ["v", 29], I: ["h", 52], Y: ["h", 50], N: ["v", 29], X: ["h", 50], C: ["v", 52], A: ["h", 62],
+  H: ["v", 29], I: ["h", 52], Y: ["h", 50], N: ["v", 29], X: ["h", 50], C: ["v", 52], A: ["h", 62], L: ["v", 46], D: ["v", 46], M: ["v", 50], V: ["v", 50], P: ["v", 29],
 };
 
 export function Letters({ text, stencil = false, className = "" }: { text: string; stencil?: boolean; className?: string }) {
