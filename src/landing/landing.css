@@ -60,7 +60,7 @@ html:has(.ld), body:has(.ld) { background: #E4E4E0; }
 .ld-first { opacity: calc(1.25 - var(--p, 0) * 1.35); } .ld-second { position: relative; opacity: calc(var(--p, 1) * 1.7 - .1); }
 
 /* Fresh Fits */
-.ld .ld-marquee { padding-block: calc(16 * var(--u)); } .ld-marquee .ld-panel { background: #171817; }
+.ld .ld-marquee { padding-block: calc(16 * var(--u)); } .ld-marquee, .ld-marquee .ld-panel { overflow: clip; } .ld-marquee .ld-panel { background: #171817; }
 .ld-row { position: absolute; z-index: 1; left: 0; display: flex; width: max-content; font-size: calc(140 * var(--u)); font-weight: 380; font-stretch: 112%; line-height: 1; color: #5A5D5A; white-space: nowrap; will-change: transform; }
 .ld-row1 { top: calc(138 * var(--u)); } .ld-row2 { top: calc(638 * var(--u)); }
 .ld-word { display: inline-block; margin-right: .45em; }
