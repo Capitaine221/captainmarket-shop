@@ -188,8 +188,11 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 .pc-line { min-height: 2.8em; margin: 0 0 calc(14 * var(--s)); max-width: 24em; font-size: max(16 * var(--s), 13px); line-height: 1.4; color: var(--ink-2); transition: color .3s; } .is-active .pc-line { color: #fff; }
 .pc-cats .pc-row { flex-wrap: wrap; row-gap: 0; }
 /* A model instead of the product: the photo fills the column and melts into its colour behind the text. */
-.pc-photo { position: absolute; inset: var(--top, -14%) 0 auto; height: 92%; pointer-events: none; mask-image: linear-gradient(#000 var(--melt, 74%), transparent calc(var(--melt, 74%) + 22%)); animation: pc-wipe .8s var(--expo) calc(var(--i) * 100ms) backwards; }
+.pc-photo { position: absolute; inset: var(--top, -14%) 0 auto; height: 92%; overflow: hidden; pointer-events: none; animation: pc-wipe .8s var(--expo) calc(var(--i) * 100ms) backwards; }
 .pc-photo img { object-fit: cover; object-position: 54% 0; transform-origin: 54% 50%; transition: scale .8s var(--out); } .is-active .pc-photo img { scale: 1.04; }
+/* Painted fades, dark then the category's colour: a mask per photo made the arrival on this page stutter. */
+.pc-photo::before, .pc-photo::after { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(transparent var(--melt, 74%), var(--to) calc(var(--melt, 74%) + 22%)); }
+.pc-photo::before { --to: #141414; } .pc-photo::after { --to: var(--c); opacity: 0; transition: opacity .45s; } .is-active .pc-photo::after { opacity: 1; }
 /* Light room and a head placed higher: shown lower, and melted sooner so the white text stays readable. */
 .pc-photo[data-cat="hoodies"] { --top: -5%; --melt: 52%; } .pc-photo[data-cat="hoodies"] img { object-position: 50% 0; }
 /* The shorts sit low in their photo: raised so they end just above the text. */
@@ -198,7 +201,7 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 .pc-photo[data-cat="pants-collectoin"] { --top: -4%; --melt: 78%; width: 100%; height: auto; aspect-ratio: 9 / 18.5; max-height: 82%; } .pc-photo[data-cat="pants-collectoin"] img { object-position: 50% 0; }
 @media (min-width: 769px) { .pc-col[data-photo] { background: #141414; } .pc-col[data-photo] :is(.pc-idx, .pc-title, .pc-line, .pc-row, .pc-price) { color: #fff; } .pc-col[data-photo] .pc-more span { border-color: rgb(255 255 255 / .85); color: #fff; } }
 @media (max-width: 768px) {
-  .pc-photo { inset: 0 0 0 auto; width: 42%; height: auto; mask-image: none; } .pc-photo img { object-position: 50% 42%; } .pc-photo[data-cat="hoodies"] img { object-position: 50% 26%; } .pc-photo[data-cat="shorts-collection"] { height: auto; } .pc-photo[data-cat="shorts-collection"] img { object-position: 50% 80%; } .pc-photo[data-cat="pants-collectoin"] { width: 42%; aspect-ratio: auto; max-height: none; } .pc-photo[data-cat="pants-collectoin"] img { object-position: 50% 20%; }
+  .pc-photo { inset: 0 0 0 auto; width: 42%; height: auto; } .pc-photo::before, .pc-photo::after { content: none; } .pc-photo img { object-position: 50% 42%; } .pc-photo[data-cat="hoodies"] img { object-position: 50% 26%; } .pc-photo[data-cat="shorts-collection"] { height: auto; } .pc-photo[data-cat="shorts-collection"] img { object-position: 50% 80%; } .pc-photo[data-cat="pants-collectoin"] { width: 42%; aspect-ratio: auto; max-height: none; } .pc-photo[data-cat="pants-collectoin"] img { object-position: 50% 20%; }
   /* All categories fit on one screen. */
   .pc.pc-in { display: flex; flex-direction: column; height: calc(var(--page, 100svh) - 16px); overflow: hidden; } .pc-in .pc-bar { position: relative; flex: none; }
   .pc-cats { flex: 1; min-height: 0; } .pc-cats .pc-group { display: flex; flex-direction: column; height: 100%; } .pc-cats .pc-cell { flex: 1; min-height: 0; height: auto; }
