@@ -2,7 +2,7 @@ import { formatCents } from "@/lib/money";
 import type { Cat, CatKey } from "@/storefront/catalog";
 import type { Piece, Shot } from "./pieces";
 
-export type Card = { slug: string; label: string; line: string; colour: string; count: number; from: string; shot: Shot | null };
+export type Card = { slug: string; label: string; line: string; colour: string; count: number; from: string; shot: Shot | null; photo: string | null };
 
 /** The product that stands for each category, and the colour behind it. Without one, the category's first product is used. */
 const FACES: Partial<Record<CatKey, [slug: string, colour: string]>> = {
@@ -13,11 +13,14 @@ const FACES: Partial<Record<CatKey, [slug: string, colour: string]>> = {
   perfumes: ["valentino-born-in-roma-women-perfumes-100ml-5-options-603187", "#C23A86"],
 };
 
+/** Categories shown on a model. The others keep their product until they get their photo. */
+const PHOTOS: Partial<Record<CatKey, string>> = { tees: "/landing/cat-tees.webp" };
+
 export function toCards(cats: Cat[], pieces: Piece[]): Card[] {
   return cats.map((c) => {
     const own = pieces.filter((p) => p.cat === c.key);
     const [slug, colour] = FACES[c.key] ?? [];
     const face = own.find((p) => p.slug === slug) ?? own[0];
-    return { slug: c.slug, label: c.label, line: c.line, colour: colour ?? face.colour, count: own.length, from: formatCents(Math.min(...own.map((p) => p.cents))), shot: face.shots[0] ?? null };
+    return { slug: c.slug, label: c.label, line: c.line, colour: colour ?? face.colour, count: own.length, from: formatCents(Math.min(...own.map((p) => p.cents))), shot: face.shots[0] ?? null, photo: PHOTOS[c.key] ?? null };
   });
 }

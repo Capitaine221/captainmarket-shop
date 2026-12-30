@@ -187,7 +187,12 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 .pc-cats .pc-title { min-height: 0; margin-bottom: calc(10 * var(--s)); font-size: calc(42 * var(--s)); }
 .pc-line { min-height: 2.8em; margin: 0 0 calc(14 * var(--s)); max-width: 24em; font-size: max(16 * var(--s), 13px); line-height: 1.4; color: var(--ink-2); transition: color .3s; } .is-active .pc-line { color: #fff; }
 .pc-cats .pc-row { flex-wrap: wrap; row-gap: 0; }
+/* A model instead of the product: the photo fills the column and melts into its colour behind the text. */
+.pc-photo { position: absolute; inset: -14% 0 auto; height: 92%; pointer-events: none; mask-image: linear-gradient(#000 74%, transparent 96%); animation: pc-wipe .8s var(--expo) calc(var(--i) * 100ms) backwards; }
+.pc-photo img { object-fit: cover; object-position: 54% 0; transform-origin: 54% 50%; transition: scale .8s var(--out); } .is-active .pc-photo img { scale: 1.04; }
+@media (min-width: 769px) { .pc-col[data-photo] { background: #141414; } .pc-col[data-photo] :is(.pc-idx, .pc-title, .pc-line, .pc-row, .pc-price) { color: #fff; } .pc-col[data-photo] .pc-more span { border-color: rgb(255 255 255 / .85); color: #fff; } }
 @media (max-width: 768px) {
+  .pc-photo { inset: 0 0 0 auto; width: 42%; height: auto; mask-image: none; } .pc-photo img { object-position: 50% 42%; }
   /* All categories fit on one screen. */
   .pc.pc-in { display: flex; flex-direction: column; height: calc(var(--page, 100svh) - 16px); overflow: hidden; } .pc-in .pc-bar { position: relative; flex: none; }
   .pc-cats { flex: 1; min-height: 0; } .pc-cats .pc-group { display: flex; flex-direction: column; height: 100%; } .pc-cats .pc-cell { flex: 1; min-height: 0; height: auto; }
@@ -195,4 +200,4 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
   .pc-cats .pc-info { top: auto; width: auto; height: 100%; margin-block: 0; display: flex; flex-direction: column; justify-content: center; } .pc-cats .pc-title { margin-bottom: 3px; font-size: 27px; } .pc-cats :is(.pc-line, .pc-more) { display: none; }
 }
 /* The entrance plays each time the section fades in. */
-@media (scripting: enabled) { .ld-duo:not([data-second]) :is(.pc-pic, .pc-info, .pc-flat) { animation: none; } }
+@media (scripting: enabled) { .ld-duo:not([data-second]) :is(.pc-pic, .pc-photo, .pc-info, .pc-flat) { animation: none; } }
