@@ -4,6 +4,9 @@ import type { Piece, Shot } from "./pieces";
 
 export type Card = { slug: string; label: string; line: string; colour: string; count: number; from: string; shot: Shot | null; photo: string | null };
 
+/** Colours of the categories that have no product to take one from yet. */
+const SOON: Partial<Record<CatKey, string>> = { hats: "#1F7A6D", watches: "#94691B", accessories: "#6A4A9C" };
+
 /** The product that stands for each category, and the colour behind it. Without one, the category's first product is used. */
 const FACES: Partial<Record<CatKey, [slug: string, colour: string]>> = {
   tees: ["b4p3-red-camo-ape-head-tee-075955", "#B8323A"],
@@ -21,6 +24,6 @@ export function toCards(cats: Cat[], pieces: Piece[]): Card[] {
     const own = pieces.filter((p) => p.cat === c.key);
     const [slug, colour] = FACES[c.key] ?? [];
     const face = own.find((p) => p.slug === slug) ?? own[0];
-    return { slug: c.slug, label: c.label, line: c.line, colour: colour ?? face.colour, count: own.length, from: formatCents(Math.min(...own.map((p) => p.cents))), shot: face.shots[0] ?? null, photo: PHOTOS[c.key] ?? null };
+    return { slug: c.slug, label: c.label, line: c.line, colour: colour ?? SOON[c.key] ?? face?.colour ?? "#141414", count: own.length, from: own.length ? formatCents(Math.min(...own.map((p) => p.cents))) : "", shot: face?.shots[0] ?? null, photo: PHOTOS[c.key] ?? null };
   });
 }

@@ -182,6 +182,12 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 @media (max-width: 768px) {
   .pc.pc-in { min-height: 0; margin: 0 8px; border-radius: 24px; } .pc-in .pc-bar { border-radius: 24px 24px 0 0; }
 }
+/* Four at a time: the groups sit side by side and slide, by the arrows, a swipe or the keyboard. */
+.pc-slides { position: absolute; inset: 0; display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; } .pc-slides::-webkit-scrollbar { display: none; }
+.pc-slides .pc-group { position: relative; inset: auto; flex: 0 0 100%; content-visibility: visible; scroll-snap-align: start; }
+.pc-arrow { position: absolute; z-index: 6; top: 50%; right: calc(18 * var(--s)); display: grid; place-items: center; width: max(56 * var(--s), 44px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: #111; box-shadow: 0 6px 20px rgb(0 0 0 / .28); translate: 0 -50%; transition: background-color .3s, color .3s, opacity .3s, visibility .3s; }
+.pc-arrow[data-step="-1"] { right: auto; left: calc(18 * var(--s)); } .pc-arrow svg { width: 40%; } .pc-arrow:hover { background: #111; color: #fff; } .pc-arrow:disabled { opacity: 0; visibility: hidden; }
+.pc-photo[data-soon] { display: grid; place-items: center; background: var(--c); color: #fff; } .pc-photo[data-soon] svg { width: 46%; opacity: .92; }
 .pc-cats .pc-pic { --hw: min(350 * var(--s), 96%); top: calc(16 * var(--vh)); }
 .pc-cats .pc-info { top: calc(61 * var(--vh)); width: calc(100% - 48 * var(--s)); }
 .pc-cats .pc-title { min-height: 0; margin-bottom: calc(10 * var(--s)); font-size: calc(42 * var(--s)); }
@@ -198,7 +204,7 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 /* The shorts sit low in their photo: raised so they end just above the text. */
 .pc-photo[data-cat="shorts-collection"] { --top: -25%; --melt: 74%; height: 95%; } .pc-photo[data-cat="shorts-collection"] img { object-position: 54% 0; }
 /* The trousers fill their photo from side to side: its height follows the column's width so they are never cut. */
-.pc-photo[data-cat="pants-collectoin"] { --top: -4%; --melt: 78%; width: 100%; height: auto; aspect-ratio: 9 / 18.5; max-height: 82%; } .pc-photo[data-cat="pants-collectoin"] img { object-position: 50% 0; }
+.pc-photo[data-cat="pants-collectoin"] { --top: min(-4%, 60 * var(--vh) - .355 * (var(--w) - var(--bar))); --melt: 78%; width: 100%; height: auto; aspect-ratio: 9 / 18.5; max-height: 82%; } .pc-photo[data-cat="pants-collectoin"] img { object-position: 50% 0; }
 /* The bottle is held at mid-height: it has to stay above the text. */
 .pc-photo[data-cat="luxury-perfumes"] { --top: -3%; --melt: 63%; } .pc-photo[data-cat="luxury-perfumes"] img { object-position: 48% 0; }
 @media (min-width: 769px) { .pc-col[data-photo] { background: #141414; } .pc-col[data-photo] :is(.pc-idx, .pc-title, .pc-line, .pc-row, .pc-price) { color: #fff; } .pc-col[data-photo] .pc-more span { border-color: rgb(255 255 255 / .85); color: #fff; } }
@@ -206,6 +212,7 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
   .pc-photo { inset: 0 0 0 auto; width: 42%; height: auto; } .pc-photo::before, .pc-photo::after { content: none; } .pc-photo img { object-position: 50% 42%; } .pc-photo[data-cat="hoodies"] img { object-position: 50% 26%; } .pc-photo[data-cat="shorts-collection"] { height: auto; } .pc-photo[data-cat="shorts-collection"] img { object-position: 50% 80%; } .pc-photo[data-cat="pants-collectoin"] { width: 42%; aspect-ratio: auto; max-height: none; } .pc-photo[data-cat="pants-collectoin"] img { object-position: 50% 20%; } .pc-photo[data-cat="luxury-perfumes"] img { object-position: 50% 24%; }
   /* All categories fit on one screen. */
   .pc.pc-in { display: flex; flex-direction: column; height: calc(var(--page, 100svh) - 16px); overflow: hidden; } .pc-in .pc-bar { position: relative; flex: none; }
+  .pc-stage.pc-cats { position: relative; } .pc-arrow { right: 10px; } .pc-arrow[data-step="-1"] { left: 10px; }
   .pc-cats { flex: 1; min-height: 0; } .pc-cats .pc-group { display: flex; flex-direction: column; height: 100%; } .pc-cats .pc-cell { flex: 1; min-height: 0; height: auto; }
   .pc-cats .pc-pic { --hw: min(34vw, 17svh); --hx: calc(100% - 21vw); top: calc(50% - var(--hw) / 2); }
   .pc-cats .pc-info { top: auto; width: auto; height: 100%; margin-block: 0; display: flex; flex-direction: column; justify-content: center; } .pc-cats .pc-title { margin-bottom: 3px; font-size: 27px; } .pc-cats :is(.pc-line, .pc-more) { display: none; }

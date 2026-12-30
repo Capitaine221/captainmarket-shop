@@ -164,6 +164,8 @@ function play(root: HTMLElement) {
       return;
     }
     if ((e.target as Element | null)?.closest?.(".pop-corner, .pc-desc")) return;
+    // Sideways gestures belong to the categories, which slide by four.
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     e.preventDefault();
     const by = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
     if (!gliding) target = position = scrollY;

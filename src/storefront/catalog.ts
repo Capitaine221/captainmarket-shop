@@ -1,8 +1,9 @@
 import cutouts from "@/lib/cutouts.json";
 import { effectivePriceCents, formatCents } from "@/lib/money";
 
-export type CatKey = "tees" | "hoodies" | "shorts" | "pants" | "perfumes" | "jackets" | "sneakers" | "accessories";
-export type Cat = { key: CatKey; slug: string; label: string; line: string };
+export type CatKey = "tees" | "hoodies" | "shorts" | "pants" | "hats" | "perfumes" | "watches" | "accessories" | "jackets" | "sneakers";
+/** `soon`: announced on the landing before it has any product. */
+export type Cat = { key: CatKey; slug: string; label: string; line: string; soon?: boolean };
 
 /** Storefront categories, in display order. Those without products stay hidden until they have stock. */
 export const CATS: Cat[] = [
@@ -10,10 +11,12 @@ export const CATS: Cat[] = [
   { key: "hoodies", slug: "hoodies", label: "Hoodies", line: "Full zips and pullovers with real weight to them." },
   { key: "shorts", slug: "shorts-collection", label: "Shorts", line: "Easy fits for warm days." },
   { key: "pants", slug: "pants-collectoin", label: "Pants", line: "Comfort you can wear anywhere." },
+  { key: "hats", slug: "hats", label: "Hats", line: "Caps, beanies and everything that tops it off.", soon: true },
   { key: "perfumes", slug: "luxury-perfumes", label: "Perfumes", line: "The last layer you put on, and the one they remember." },
+  { key: "watches", slug: "watches", label: "Watches", line: "The detail people notice first.", soon: true },
+  { key: "accessories", slug: "accessories", label: "Accessories", line: "The small pieces that finish it.", soon: true },
   { key: "jackets", slug: "jackets", label: "Jackets", line: "Outer layers for the cold months." },
   { key: "sneakers", slug: "sneakers", label: "Sneakers", line: "Pairs worth keeping clean." },
-  { key: "accessories", slug: "accessories", label: "Accessories", line: "The small pieces that finish it." },
 ];
 
 const SHOT = new Set<CatKey>(["tees", "hoodies", "shorts", "pants", "perfumes"]);
