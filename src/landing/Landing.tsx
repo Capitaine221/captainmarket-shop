@@ -3,10 +3,8 @@ import type { Cat } from "@/storefront/catalog";
 import logo from "@/storefront/logo.png";
 import LandingBag from "./LandingBag";
 import Motion from "./Motion";
-import { crop, HERO } from "./media";
+import { crop, HERO, HERO_PHONE } from "./media";
 import { Letters, Row } from "./type";
-
-const RAYS = ["0,300", "0,470", "90,924", "1408,300", "1408,470", "1318,924"];
 
 export default function Landing({ cats }: { cats: Cat[] }) {
   const link = (c: Cat) => <Link key={c.key} href={`/category/${c.slug}`} className="ld-wide">{c.label}</Link>;
@@ -30,15 +28,11 @@ export default function Landing({ cats }: { cats: Cat[] }) {
             <LandingBag />
           </nav>
 
-          <svg className="ld-rays" data-in="rays" viewBox="0 0 1408 924" preserveAspectRatio="none" aria-hidden="true">
-            {RAYS.map((to) => <path key={to} d={`M704 610L${to}`} vectorEffect="non-scaling-stroke" />)}
-          </svg>
-
-          <div className="ld-athlete">
+          <picture className="ld-athlete">
+            <source media="(max-width: 820px)" {...HERO_PHONE} />
             {/* The strip reveal needs the plain file at its own size, so next/image is not used here. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...HERO} alt="Young man in clear sport glasses and an orchid ribbed knit zip-up with a tall collar" fetchPriority="high" data-in="athlete" />
-          </div>
+            <img {...HERO} alt="Tattooed man in a black hoodie, gold chain and baggy dark jeans, showing his grillz in an empty car park" fetchPriority="high" data-in="athlete" />
+          </picture>
 
           <h1 className="ld-h1" aria-label="Gear up every season, every workout!">
             <span className="ld-line" data-line="1" aria-hidden="true"><Letters text="GEAR UP EVERY SEASON" className="ld-lt" /></span>
@@ -46,7 +40,7 @@ export default function Landing({ cats }: { cats: Cat[] }) {
           </h1>
 
           <div className="ld-ctas" data-in="ctas">
-            <Link href="/category/hoodies" className="ld-pill ld-dark">Shop now</Link>
+            <Link href="/category/hoodies" className="ld-pill ld-accent">Shop now</Link>
             <Link href="/category/all" className="ld-pill ld-white">Explore all</Link>
           </div>
 

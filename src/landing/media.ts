@@ -2,7 +2,9 @@ import type { CSSProperties } from "react";
 
 const HOST = "https://media.uidiscovery.com/captures/motionsites-assets/";
 
-export const HERO = { src: `${HOST}33e0eafc1267e1b6fa9c24d4709b50dc09ecf1ca.webp`, width: 1528, height: 2048 };
+/** The shop's own hero photo, framed once for desktop and once for phones. */
+export const HERO = { src: "/landing/hero-wide.webp", width: 2560, height: 1440 };
+export const HERO_PHONE = { srcSet: "/landing/hero-tall.webp", width: 1200, height: 2133 };
 
 const COLLAGE = { url: `${HOST}c9f73963ce78c379e13c462897c31a9e51fd0ce8.webp`, w: 2048, h: 2048 };
 const MARQUEE = { url: `${HOST}9928961dcaf33bf76b0b8cb0a5950f7cad5e7d50-07a09b7a.webp`, w: 1744, h: 2336 };

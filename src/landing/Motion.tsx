@@ -113,11 +113,11 @@ function play(root: HTMLElement) {
   const intro = () => {
     if (gone) return;
     const u = unit();
-    const [pitch, phase, drop] = phone.matches ? [50, 90, 150] : [83, 98, 236];
+    const [pitch, phase] = phone.matches ? [50, 90] : [83, 98];
     fade("nav", 0, 550);
-    animate(athlete, [{ transform: `translateY(${-drop * u}px)` }, { transform: "none" }], { delay: 1020, duration: 620, easing: "cubic-bezier(.3,0,.15,1)" });
+    animate(athlete, [{ transform: "scale(1.07)" }, { transform: "none" }], { delay: 1020, duration: 620, easing: "cubic-bezier(.3,0,.15,1)" });
     strips(athlete, pitch * u, phase * u, 650, REVEAL);
-    fade("rays", 1100, 600);
+
     fade("video", 1130, 550);
     fade("copy", 1240, 350);
     fade("ctas", 1370, 500);
