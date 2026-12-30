@@ -185,8 +185,8 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 /* Four at a time: the groups sit side by side and slide, by the arrows, a swipe or the keyboard. */
 .pc-slides { position: absolute; inset: 0; display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; } .pc-slides::-webkit-scrollbar { display: none; }
 .pc-slides .pc-group { position: relative; inset: auto; flex: 0 0 100%; content-visibility: visible; scroll-snap-align: start; }
-.pc-arrow { position: absolute; z-index: 6; top: 50%; right: calc(18 * var(--s)); display: grid; place-items: center; width: max(56 * var(--s), 44px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: #111; box-shadow: 0 6px 20px rgb(0 0 0 / .28); translate: 0 -50%; transition: background-color .3s, color .3s, opacity .3s, visibility .3s; }
-.pc-arrow[data-step="-1"] { right: auto; left: calc(18 * var(--s)); } .pc-arrow svg { width: 40%; } .pc-arrow:hover { background: #111; color: #fff; } .pc-arrow:disabled { opacity: 0; visibility: hidden; }
+.pc-arrow { position: absolute; z-index: 6; top: 50%; right: calc(18 * var(--s)); display: grid; place-items: center; width: max(56 * var(--s), 44px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: #111; box-shadow: 0 6px 20px rgb(0 0 0 / .28); translate: 0 -50%; transition: background-color .3s, color .3s, opacity .3s; }
+.pc-arrow[data-step="-1"] { right: auto; left: calc(18 * var(--s)); } .pc-arrow svg { width: 40%; } .pc-arrow:hover { background: #111; color: #fff; } .pc-arrow:disabled { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 .pc-photo[data-soon] { display: grid; place-items: center; background: var(--c); color: #fff; } .pc-photo[data-soon] svg { width: 46%; opacity: .92; }
 .pc-cats .pc-pic { --hw: min(350 * var(--s), 96%); top: calc(16 * var(--vh)); }
 .pc-cats .pc-info { top: calc(61 * var(--vh)); width: calc(100% - 48 * var(--s)); }

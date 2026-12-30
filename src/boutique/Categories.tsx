@@ -32,6 +32,8 @@ export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card
   const groups = Array.from({ length: Math.ceil(cards.length / PER_PAGE) }, (_, g) => cards.slice(g * PER_PAGE, (g + 1) * PER_PAGE));
   const first = page * PER_PAGE;
   const shown = groups[page].length;
+  // A column that slid out of view never keeps the colour.
+  const lit = Math.floor(active / PER_PAGE) === page ? active : first;
 
   useEffect(() => {
     // Phones have no hover, so the colour walks down the list by itself.
@@ -49,9 +51,7 @@ export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card
   const onScroll = () => {
     const el = slides.current!;
     const at = Math.min(groups.length - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)));
-    if (at === page) return;
-    setPage(at);
-    setActive((i) => (Math.floor(i / PER_PAGE) === at ? i : at * PER_PAGE));
+    if (at !== page) setPage(at);
   };
   const arrow = (step: -1 | 1) => (
     <button type="button" className="pc-arrow" data-step={step} aria-label={step < 0 ? "Previous categories" : "More categories"} disabled={!groups[page + step]} onClick={(e) => { byKey.current = e.detail === 0; go(page + step); }}>
@@ -81,7 +81,7 @@ export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card
                   <div key={c.slug} className="pc-cell" data-cell={i}>
                     <div
                       data-photo={!!c.photo || !c.count || undefined}
-                      className={`pc-col${i === active ? " is-active" : ""}`}
+                      className={`pc-col${i === lit ? " is-active" : ""}`}
                       style={css({ "--i": k, "--c": c.colour })}
                       onPointerEnter={(e) => { if (e.pointerType === "mouse" && !isPhone()) setActive(i); }}
                     >
