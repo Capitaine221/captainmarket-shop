@@ -46,7 +46,7 @@ export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card
                 onPointerEnter={(e) => { if (e.pointerType === "mouse" && !isPhone()) setActive(i); }}
               >
                 <div className="pc-flat" />
-                {c.photo ? <div className="pc-photo"><Image src={c.photo} alt="" fill sizes="(max-width: 768px) 50vw, 40vw" draggable={false} /></div> : <div className="pc-pic"><div className="pc-lean">
+                {c.photo ? <div className="pc-photo" data-cat={c.slug}><Image src={c.photo} alt="" fill sizes="(max-width: 768px) 50vw, 40vw" draggable={false} /></div> : <div className="pc-pic"><div className="pc-lean">
                   {c.shot && <Image src={c.shot.src} alt="" fill sizes="(max-width: 768px) 40vw, 460px" draggable={false} data-on data-cut={c.shot.cut} />}
                 </div></div>}
                 <div className="pc-info">
