@@ -38,7 +38,7 @@ html:has(.ld), body:has(.ld) { background: #E4E4E0; }
 .ld-bag svg { width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
 .ld-bag span { position: absolute; top: calc(-5 * var(--u)); right: calc(-6 * var(--u)); min-width: calc(19 * var(--u)); padding: 0 calc(4 * var(--u)); border-radius: 99px; background: #fff; color: var(--ink); font-size: calc(12 * var(--u)); font-weight: 600; line-height: calc(19 * var(--u)); text-align: center; }
 .ld-athlete { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
-.ld-athlete img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+.ld-athlete img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; transform-origin: 50% 34%; }
 .ld-athlete::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(10 11 11 / .62), rgb(10 11 11 / .3) 26%, transparent 42%), linear-gradient(90deg, rgb(10 11 11 / .72), transparent 32%); }
 .ld-hero .ld-nav { color: #fff; } .ld-hero .ld-copy { color: #E8E8E4; }
 .ld-hero .ld-sign, .ld-hero .ld-bag { background: #fff; color: var(--ink); } .ld-hero :is(.ld-sign, .ld-bag):hover { background: var(--accent); }
@@ -105,6 +105,7 @@ html:has(.ld-shop) { background: #E4E4E0; }
   .ld-bag { width: calc(34 * var(--u)); height: calc(34 * var(--u)); } .ld-bag svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); } .ld-bag::after { content: ""; position: absolute; inset: calc(-6 * var(--u)); }
   .ld-h1 { top: calc(76 * var(--u)); font-size: calc(48 * var(--u)); }
   .ld-ctas { top: calc(148 * var(--u)); } .ld-pill { height: calc(38 * var(--u)); padding: 0 calc(16 * var(--u)); font-size: calc(11.5 * var(--u)); }
+  .ld-athlete img { height: 110%; transform-origin: 50% 27%; }
   .ld-faces { top: auto; bottom: calc(150 * var(--u)); left: calc(14 * var(--u)); } .ld-faces span { width: calc(34 * var(--u)); height: calc(34 * var(--u)); margin-right: calc(-10 * var(--u)); }
   .ld-copy { display: none; }
   .ld-video { top: auto; right: calc(12 * var(--u)); bottom: calc(16 * var(--u)); width: calc(128 * var(--u)); height: calc(86 * var(--u)); border-radius: calc(12 * var(--u)); } .ld-video span { width: calc(32 * var(--u)); height: calc(32 * var(--u)); } .ld-video svg { height: calc(10 * var(--u)); }

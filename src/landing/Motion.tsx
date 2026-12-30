@@ -115,7 +115,7 @@ function play(root: HTMLElement) {
     const u = unit();
     const [pitch, phase] = phone.matches ? [50, 90] : [83, 98];
     fade("nav", 0, 550);
-    animate(athlete, [{ transform: "scale(1.07)" }, { transform: "none" }], { delay: 1020, duration: 620, easing: "cubic-bezier(.3,0,.15,1)" });
+    animate(athlete, [{ transform: "scale(1.5)" }, { transform: "none" }], { delay: 450, duration: 2400, easing: "cubic-bezier(.45,0,.15,1)" });
     strips(athlete, pitch * u, phase * u, 650, REVEAL);
 
     fade("video", 1130, 550);
