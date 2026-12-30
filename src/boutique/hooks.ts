@@ -13,8 +13,11 @@ export function useLean(stage: RefObject<HTMLElement | null>) {
     const tick = () => {
       l.x += (l.tx - l.x) * 0.08;
       l.y += (l.ty - l.y) * 0.08;
-      stage.current?.style.setProperty("--px", l.x.toFixed(3));
-      stage.current?.style.setProperty("--py", l.y.toFixed(3));
+      // Set on the pictures alone (the two properties do not inherit), so the rest of the page is not restyled.
+      stage.current?.querySelectorAll<HTMLElement>(".pc-lean").forEach((el) => {
+        el.style.setProperty("--px", l.x.toFixed(3));
+        el.style.setProperty("--py", l.y.toFixed(3));
+      });
       l.frame = Math.abs(l.tx - l.x) + Math.abs(l.ty - l.y) > 0.002 ? requestAnimationFrame(tick) : 0;
     };
     l.frame = requestAnimationFrame(tick);

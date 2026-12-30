@@ -56,8 +56,8 @@ html:has(.ld), body:has(.ld) { background: #E4E4E0; }
 /* Shop */
 .ld .ld-boutique { height: auto; }
 .ld-duo { --page: calc(956 * var(--u)); }
-/* --p goes from 0 to 1 while the second page scrolls into the first one's place. */
-.ld-first { opacity: calc(1.25 - var(--p, 0) * 1.35); } .ld-second { position: relative; opacity: calc(var(--p, 1) * 1.7 - .1); }
+/* Duo.tsx fades one page out while the other scrolls into its place. */
+.ld-second { position: relative; }
 
 /* Fresh Fits */
 .ld .ld-marquee { padding-block: calc(16 * var(--u)); } .ld-marquee, .ld-marquee .ld-panel { overflow: clip; } .ld-marquee .ld-panel { background: #171817; }

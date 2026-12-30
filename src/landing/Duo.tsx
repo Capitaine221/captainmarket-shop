@@ -7,10 +7,15 @@ export default function Duo({ first, second }: { first: ReactNode; second: React
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current!;
+    const [page, next] = [...el.children] as HTMLElement[];
+    let shown = -1;
     const follow = () => {
-      const page = el.firstElementChild as HTMLElement;
       const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / page.offsetHeight));
-      el.style.setProperty("--p", p.toFixed(4));
+      if (p === shown) return;
+      shown = p;
+      // Written on the two pages themselves: a variable on the parent would restyle every element inside, on every frame.
+      page.style.opacity = String(Math.min(1, Math.max(0, 1.25 - p * 1.35)));
+      next.style.opacity = String(Math.min(1, Math.max(0, p * 1.7 - 0.1)));
       // The second page plays its entrance once per visit; leaving it completely rearms it.
       if (p > 0.12) el.dataset.second = "true";
       else if (p < 0.02) delete el.dataset.second;

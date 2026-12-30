@@ -1,5 +1,7 @@
 /* Shop page: four columns that fill with colour, then open into the product. Scoped to .pc. */
 @property --c { syntax: "<color>"; inherits: true; initial-value: #5E7131; }
+@property --px { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --py { syntax: "<number>"; inherits: false; initial-value: 0; }
 .pc {
   --vh: 1vh; --w: 100vw;
   --s: clamp(.62px, min(.0625vw, .1111 * var(--vh)), 1.6px);
