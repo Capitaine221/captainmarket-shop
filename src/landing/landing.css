@@ -59,10 +59,15 @@ html:has(.ld), body:has(.ld) { background: #E4E4E0; }
 /* Duo.tsx fades one page out while the other scrolls into its place. */
 .ld-second { position: relative; }
 
+/* Both have a fixed height, so the browser can skip them while they are off screen. */
+.ld .ld-hero, .ld .ld-marquee { content-visibility: auto; contain-intrinsic-size: auto none; }
+
 /* Fresh Fits */
 .ld .ld-marquee { padding-block: calc(16 * var(--u)); } .ld-marquee, .ld-marquee .ld-panel { overflow: clip; } .ld-marquee .ld-panel { background: #171817; }
 .ld-row { position: absolute; z-index: 1; left: 0; display: flex; width: max-content; font-size: calc(140 * var(--u)); font-weight: 380; font-stretch: 112%; line-height: 1; color: #5A5D5A; white-space: nowrap; will-change: transform; }
 .ld-row1 { top: calc(138 * var(--u)); } .ld-row2 { top: calc(638 * var(--u)); }
+/* The panel behind is one flat colour, so the cut is painted in it: a mask per letter would cost a layer each. */
+.ld-row .ld-cut { position: relative; mask-image: none; } .ld-row .ld-cut::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--dir), transparent calc(var(--cut) - .034em), #171817 calc(var(--cut) - .034em) calc(var(--cut) + .034em), transparent calc(var(--cut) + .034em)); }
 .ld-word { display: inline-block; margin-right: .45em; }
 /* Best sellers: small cards with as much room between them as they take, so the text behind stays readable. */
 .ld-lane { position: absolute; z-index: 2; left: 0; width: 100%; touch-action: pan-y; } .ld-lane1 { top: calc(88 * var(--u)); } .ld-lane2 { top: calc(588 * var(--u)); }
