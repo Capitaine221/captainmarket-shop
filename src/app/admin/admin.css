@@ -77,6 +77,10 @@ html:has(.adm), .adm * { scrollbar-width: thin; scrollbar-color: #A9A9A3 transpa
 /* Sign in */
 .adm-login { display: grid; place-items: center; min-height: 100svh; padding: 16px; } .adm-login form { width: 100%; max-width: 440px; padding: 40px 32px; border-radius: 36px; background: #1B1D1C; color: #fff; } .adm-login .adm-logo { margin: 0 0 34px; }
 .adm-login h1 { font-size: 46px; margin-bottom: 24px; } .adm-login .adm-btn { width: 100%; background: var(--accent); color: var(--ink); } .adm-login .adm-btn:hover { background: #fff; } .adm-login p { color: #FFB4B4; } .adm-login :focus-visible { outline-color: var(--accent); }
+.adm-secret { position: relative; } .adm .adm-secret input { padding-right: 58px; } .adm-secret input::-ms-reveal { display: none; }
+.adm-eye { position: absolute; top: 50%; right: 5px; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; border-radius: 999px; color: var(--ink); cursor: pointer; transition: background .2s; } .adm-eye:hover { background: #DEDED8; } .adm-login .adm-eye:focus-visible { outline-color: var(--ink); outline-offset: -4px; }
+.adm-eye-bar { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .25s, opacity .1s .15s; } .adm-eye-bar[data-on="true"] { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .25s; }
+@media (prefers-reduced-motion: reduce) { .adm-eye-bar { transition: none !important; } }
 
 /* Questions, in place of the browser's own */
 .adm-ask { margin: auto; width: min(430px, calc(100vw - 32px)); padding: 30px; border: 0; border-radius: 28px; background: #fff; color: var(--ink); text-align: left; white-space: normal; } .adm-ask[open] { animation: adm-rise .35s cubic-bezier(.2, .8, .2, 1); } .adm-ask::backdrop { background: rgb(20 20 20 / .55); backdrop-filter: blur(3px); }
