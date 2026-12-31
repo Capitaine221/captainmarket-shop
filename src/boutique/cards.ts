@@ -24,7 +24,7 @@ const FACES: Partial<Record<CatKey, [slug: string, colour: string]>> = {
 };
 
 /** Original photos, used until the admin holds another one. Their framing is set one by one in boutique.css. */
-export const PHOTOS: Partial<Record<CatKey, string>> = { tees: "/landing/cat-tees.webp", hoodies: "/landing/cat-hoodies.webp", shorts: "/landing/cat-shorts.webp", pants: "/landing/cat-pants.webp", hats: "/landing/cat-hats.webp", perfumes: "/landing/cat-perfume.webp", watches: "/landing/cat-watches.webp", accessories: "/landing/cat-accessories.webp" };
+export const PHOTOS: Partial<Record<CatKey, string>> = { tees: "/landing/cat-tees.webp", hoodies: "/landing/cat-hoodies.webp", shorts: "/landing/cat-shorts.webp", pants: "/landing/cat-pants-full.webp", hats: "/landing/cat-hats.webp", perfumes: "/landing/cat-perfume.webp", watches: "/landing/cat-watches.webp", accessories: "/landing/cat-accessories.webp" };
 
 export function toCards(cats: Cat[], pieces: Piece[], images: CategoryImages): Card[] {
   return cats.map((c) => {
