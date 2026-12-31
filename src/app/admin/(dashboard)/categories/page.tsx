@@ -51,7 +51,7 @@ export default async function CategoriesPage() {
                 ))}
                 <td className="px-4 py-3 font-medium">
                   {c.name}
-                  {place(c.slug) < CATS.length && <span className="ml-2 rounded bg-neutral-100 px-2 py-0.5 text-xs font-normal text-neutral-600">Menu : {CATS[place(c.slug)].label}</span>}
+                  {place(c.slug) < CATS.length && (CATS[place(c.slug)].soon || c._count.products > 0) && <span className="ml-2 rounded bg-neutral-100 px-2 py-0.5 text-xs font-normal text-neutral-600">Menu : {CATS[place(c.slug)].label}</span>}
                 </td>
                 <td className="px-4 py-3 text-neutral-500">{c.slug}</td>
                 <td className="px-4 py-3">{c._count.products}</td>
