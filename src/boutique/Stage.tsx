@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import SortSelect from "@/components/SortSelect";
 import { useCart } from "@/lib/cart";
 import { aim, useLean, watchRows } from "./hooks";
-import Detail, { change, css, firstChoice, same, tint, type Choice } from "./Detail";
+import Detail, { Arrows, change, css, firstChoice, same, side, tint, turn, useSwipe, type Choice } from "./Detail";
 import { screens, type Piece } from "./pieces";
 
 const media = (query: string) => (notify: () => void) => {
@@ -167,6 +167,9 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
     if (piece) setChoice((c) => change(piece, c, index, value));
   }
 
+  const onTurn = (d: number) => { if (piece && phase !== "closing") setChoice(turn(piece, d)); };
+  const swipe = useSwipe(onTurn);
+
   function add() {
     if (!piece || !variant?.stock || open === null) return;
     addItem({ variantId: variant.id, productId: piece.id, productSlug: piece.slug, title: piece.title, variantTitle: variant.title, priceCents: variant.cents, imageUrl: variant.imageUrl ?? piece.shots[0]?.url ?? null }, choice.qty);
@@ -213,6 +216,7 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
                     aria-label={p.title}
                     className={`pc-col${i === active ? " is-active" : ""}${isOpen ? " is-open" : ""}`}
                     style={css({ "--i": k, "--c": isOpen && phase !== "closing" ? tint(p, choice) : p.colour })}
+                    {...(isOpen ? swipe : undefined)}
                     onPointerEnter={(e) => { if (e.pointerType === "mouse" && open === null && !phone) setActive(i); }}
                   >
                     <div className="pc-flat" /><div className="pc-radial" />
@@ -224,7 +228,7 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
                         // Other views only load once the product is open.
                         if (n > 0 && !isOpen) return null;
                         const on = isOpen ? s.url === choice.shot : n === 0;
-                        return <Image key={s.url} src={s.src} alt={n === 0 ? p.title : ""} fill sizes="(max-width: 768px) 70vw, 460px" draggable={false} data-on={on} data-cut={s.cut} loading={g <= page + 1 ? "eager" : "lazy"} />;
+                        return <Image key={s.url} src={s.src} alt={n === 0 ? p.title : ""} fill sizes="(max-width: 768px) 70vw, 460px" draggable={false} data-on={on} data-side={isOpen ? side(p, choice.shot, n) : undefined} data-cut={s.cut} loading={g <= page + 1 ? "eager" : "lazy"} />;
                       })}
                     </div></div>
                     <div className="pc-info">
@@ -243,6 +247,7 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
                         </button>
                       </div>
                     </div>
+                    {isOpen && <Arrows p={p} choice={choice} onTurn={onTurn} />}
                     {isOpen && <Detail p={p} choice={choice} variant={variant} added={added} pick={pick} setChoice={setChoice} add={add} />}
                     <button type="button" className="pc-hit" aria-expanded={isOpen} aria-label={`View more: ${p.title}, ${p.soldOut ? "sold out" : p.price}`} onFocus={() => { if (open === null && !phone) setActive(i); }} onClick={() => open === null && show(i)} />
                   </section>

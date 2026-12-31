@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/lib/cart";
 import { flyToBasket } from "@/storefront/fly";
-import Detail, { change, css, firstChoice, same, tint } from "./Detail";
+import Detail, { Arrows, change, css, firstChoice, same, side, tint, turn, useSwipe } from "./Detail";
 import { aim, useLean, watchRows } from "./hooks";
 import type { Piece } from "./pieces";
 import ShareButton from "./ShareButton";
@@ -39,6 +39,9 @@ export default function Product({ p, external, back, related }: { p: Piece; exte
     return () => io.disconnect();
   }, []);
 
+  const onTurn = (d: number) => setChoice(turn(p, d));
+  const swipe = useSwipe(onTurn);
+
   const follow = useLean(root);
   function onMove(e: PointerEvent<HTMLElement>) {
     if (e.pointerType === "mouse" && !matchMedia("(prefers-reduced-motion: reduce)").matches) follow(...aim(e, e.currentTarget));
@@ -56,13 +59,13 @@ export default function Product({ p, external, back, related }: { p: Piece; exte
   return (
     <div ref={root} className="pp" style={css({ "--c": tint(p, choice) })}>
       <div className="pc-stage pp-hero is-expanded is-details" onPointerMove={onMove} onPointerLeave={() => follow(0, 0)}>
-        <section aria-label={p.title} className="pc-col is-active is-open" style={css({ "--i": 0, "--n": 1 })}>
+        <section aria-label={p.title} className="pc-col is-active is-open" style={css({ "--i": 0, "--n": 1 })} {...swipe}>
           <div className="pc-flat" /><div className="pc-radial" />
           <p className="pc-word" aria-hidden="true" style={css({ "--len": p.word.length })}>
             {[...p.word].map((ch, n) => <span key={n} style={css({ "--k": n })}>{ch === " " ? "\u00a0" : ch}</span>)}
           </p>
           <div className="pc-pic"><div className="pc-lean">
-            {p.shots.map((s, n) => <Image key={s.url} src={s.src} alt={s === shot ? p.title : ""} fill sizes="(max-width: 768px) 76vw, 560px" draggable={false} data-on={s === shot} data-cut={s.cut} priority={n === 0} />)}
+            {p.shots.map((s, n) => <Image key={s.url} src={s.src} alt={s === shot ? p.title : ""} fill sizes="(max-width: 768px) 76vw, 560px" draggable={false} data-on={s === shot} data-side={side(p, shot?.url ?? null, n)} data-cut={s.cut} priority={n === 0} />)}
           </div></div>
           <div className="pc-info">
             <h1 className="pc-title" data-long={p.name.length > 30 || undefined}>{p.name}</h1>
@@ -74,6 +77,7 @@ export default function Product({ p, external, back, related }: { p: Piece; exte
               </Link>
             </div>
           </div>
+          <Arrows p={p} choice={choice} onTurn={onTurn} />
           <Detail p={p} choice={choice} variant={variant} added={added} pick={(i, v) => setChoice((c) => change(p, c, i, v))} setChoice={setChoice} add={() => add(root.current?.querySelector(".pc-buy"))} full external={external} />
         </section>
       </div>

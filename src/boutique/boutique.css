@@ -86,6 +86,8 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 .is-expanded .is-open .pc-pic { --hx: 57.3%; --hw: calc(500 * var(--s)); }
 .pc-lean { position: absolute; inset: 0; } .is-active .pc-lean { transform: perspective(900px) translate3d(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 6px), 0) rotateY(calc(var(--px, 0) * 4deg)); }
 .pc-lean img { object-fit: contain; filter: drop-shadow(0 26px 16px rgb(0 0 0 / .25)); opacity: 0; transition: opacity .4s; } .pc-lean img[data-on="true"] { opacity: 1; }
+/* Other pictures wait on either side, so changing one slides it in. */
+.is-expanded .is-open .pc-lean img { transition: opacity .35s, translate .55s var(--out); } .pc-lean img[data-side="after"] { translate: 45% 0; } .pc-lean img[data-side="before"] { translate: -45% 0; }
 .pc-lean img[data-cut="false"] { padding: 6%; border-radius: 18%; object-fit: cover; clip-path: inset(6% round 18px); filter: none; }
 
 .pc-info { position: absolute; z-index: 3; left: calc(30 * var(--s)); top: calc(64.4 * var(--vh)); width: calc(100% - 52 * var(--s)); pointer-events: none; transition: top var(--lay) var(--expo), left var(--lay) var(--expo); animation: pc-rise .7s var(--out) calc(var(--i) * 90ms) both; }
@@ -132,12 +134,14 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 .pc-buy { position: absolute; right: calc(45 * var(--s)); bottom: calc(68 * var(--s)); display: flex; align-items: center; gap: calc(22 * var(--s)); transform: translateX(40px); } .is-details .pc-buy { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .6s var(--out) .14s, transform .6s var(--out) .14s, visibility 0s; }
 .pc-buy p { margin: 0; font-size: calc(40 * var(--s)); letter-spacing: -.03em; white-space: nowrap; } .pc-buy s { margin-right: 10px; font-size: .5em; opacity: .8; }
 .pc-buy button { width: calc(190 * var(--s)); height: max(62 * var(--s), 44px); border-radius: 40px; background: #fff; color: color-mix(in srgb, var(--c) 60%, #000); font-size: max(17 * var(--s), 14px); font-weight: 500; transition: transform .3s var(--out); } .pc .pc-buy button:not(:disabled) { color: color-mix(in srgb, var(--c) 60%, #000); } .pc-buy button:active { transform: scale(.97); } .pc-buy button:disabled { opacity: .7; }
+.pc-turn { --hx: 57.3%; --hw: calc(500 * var(--s)); --size: max(48 * var(--s), 44px); position: absolute; z-index: 6; top: calc(16.6 * var(--vh) + var(--hw) / 2 - var(--size) / 2); left: calc(var(--hx) + .34 * var(--hw) - var(--size) / 2); display: grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50%; background: #fff; color: color-mix(in srgb, var(--c) 60%, #000); box-shadow: 0 6px 18px rgb(0 0 0 / .25); }
+.pc-turn[data-step="-1"] { left: calc(var(--hx) - .34 * var(--hw) - var(--size) / 2); } .pc-turn svg { width: 32%; transition: scale .3s var(--out); } .pc-turn:hover svg { scale: 1.3; } .is-closing .pc-turn { opacity: 0; }
 
 /* Narrow laptops and tablets */
 @media (min-width: 769px) and (max-width: 1100px) {
   .pc { --s: clamp(.62px, min(.075vw, .1111 * var(--vh)), 1px); }
   .pc-tabs a { padding: 0 9px; } .pc-tools { font-size: 12px; } .pc-title { font-size: calc(27 * var(--s)); } .pc-title[data-long] { font-size: calc(24 * var(--s)); min-height: 2.52em; }
-  .pc-pic { --hw: min(330 * var(--s), 21vw); } :is(.is-expanded .is-open, .pc-group[data-alone]) .pc-pic { --hx: 56%; --hw: 36vw; } .pc-thumbs { max-width: calc(2 * max(74 * var(--s), 44px) + 13 * var(--s)); } .pc-side { top: calc(22 * var(--vh)); } .pc-options { bottom: calc(160 * var(--s)); }
+  .pc-pic { --hw: min(330 * var(--s), 21vw); } :is(.is-expanded .is-open, .pc-group[data-alone]) .pc-pic { --hx: 56%; --hw: 36vw; } .pc-turn { --hx: 56%; --hw: 36vw; } .pc-thumbs { max-width: calc(2 * max(74 * var(--s), 44px) + 13 * var(--s)); } .pc-side { top: calc(22 * var(--vh)); } .pc-options { bottom: calc(160 * var(--s)); }
 }
 
 /* Phone: a list of rows, and the product opens over it */
@@ -155,6 +159,7 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
   .pc-col.is-open { position: fixed; z-index: 10; left: 0; top: var(--fy); height: var(--fh); background: var(--c); } .is-expanded .pc-col.is-open { top: 60px; height: calc(100dvh - 60px); overflow-y: auto; overscroll-behavior: contain; }
   .pc-pic, .pc-group[data-alone] .pc-pic { --hx: calc(100% - 23vw); --hw: 36vw; top: calc(50% - 19vw); } .pc-lean img { filter: drop-shadow(0 10px 8px rgb(0 0 0 / .22)); } .is-expanded .pc-group .is-open .pc-pic { --hx: 50%; --hw: 76vw; top: 14vw; }
   .is-expanded .is-open .pc-radial { inset: 0 0 auto; height: 100%; }
+  .pc-turn { top: calc(52vw - 22px); left: auto; right: 10px; } .pc-turn[data-step="-1"] { left: 10px; right: auto; }
   .pc-info, .is-expanded .is-open .pc-info, .is-details .is-open .pc-info { position: relative; left: auto; top: auto; width: auto; margin: 16px 20px 0; padding-right: 42vw; transition: margin var(--lay) var(--expo); }
   .is-expanded .is-open .pc-info, .is-details .is-open .pc-info { margin-top: calc(90vw + 14px); padding-right: 0; }
   .pc-idx { margin-bottom: 5px; font-size: 13px; } .pc-title, .pc-title[data-long] { margin-bottom: 6px; min-height: 0; font-size: 20px; } .pc-title[data-long] { font-size: 18px; } .is-expanded .is-open .pc-title, .is-expanded .is-open .pc-title[data-long] { font-size: 30px; }
@@ -173,6 +178,7 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .pc *, .pc *::before, .pc *::after { transition-duration: 150ms !important; transition-delay: 0s !important; animation: none !important; }
   .pc-track, .pc-col, .pc-pic, .pc-info, .pc-title { transition-property: opacity, color !important; }
+  .pc-lean img { translate: none !important; }
   .pc-word span, .pc-up, .pc-buy, .pc-desc, .pc-back { transform: none !important; }
 }
 
@@ -236,8 +242,6 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 .pp .pc-stage { position: relative; inset: auto; } .pp-hero .pc-detail { width: 100%; }
 .pp-hero .pc-word span { animation: pp-letter .8s var(--out) calc(250ms + var(--k) * 35ms) backwards; } @keyframes pp-letter { from { transform: translateY(125%); } }
 .pp-hero :is(.pc-up, .pc-buy) { animation: pp-in .6s var(--out) calc(450ms + var(--d, 4) * 60ms) backwards; } @keyframes pp-in { from { opacity: 0; } }
-.pp-turn { display: flex; align-items: center; gap: 6px; font-size: max(15 * var(--s), 13px); font-variant-numeric: tabular-nums; } .pp-turn span { min-width: 3.4em; text-align: center; }
-.pp-turn button { display: grid; place-items: center; width: max(38 * var(--s), 36px); height: max(38 * var(--s), 36px); border-radius: 50%; background: #fff; color: color-mix(in srgb, var(--c) 60%, #000); transition: scale .3s var(--out); } .pp-turn button:hover { scale: 1.1; } .pp-turn svg { width: 11px; height: 11px; }
 .pc-buy a { display: grid; place-items: center; width: calc(190 * var(--s)); height: max(62 * var(--s), 44px); border-radius: 40px; background: #fff; color: color-mix(in srgb, var(--c) 60%, #000); font-size: max(17 * var(--s), 14px); font-weight: 500; }
 
 .pp-about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: start; padding: clamp(40px, 5vw, 84px) calc(45 * var(--s)) clamp(56px, 7vw, 120px) calc(122 * var(--s)); }
@@ -268,8 +272,7 @@ body:has(.pp-stick[data-on="true"]) .pop-corner { bottom: 104px; }
   .pp-hero .pc-col.is-open { display: flow-root; position: relative; z-index: 1; top: auto; height: auto; overflow: clip; }
   .is-expanded.pp-hero .is-open .pc-pic { --hx: 50%; --hw: 76vw; top: 14vw; }
   .pp-hero .pc-info { margin-top: calc(90vw + 14px) !important; } .pp-hero .pc-buy { bottom: 0; }
-  .pp-hero .pc-side { flex-flow: row wrap; align-items: center; justify-content: space-between; }
-  .pp-turn button { width: 44px; height: 44px; } .pp-hero .pc-links { justify-content: flex-start; } .pc-buy a { flex: 1; max-width: 220px; height: 54px; font-size: 16px; }
+  .pp-hero .pc-links { justify-content: flex-start; } .pc-buy a { flex: 1; max-width: 220px; height: 54px; font-size: 16px; }
   .pp-about { grid-template-columns: minmax(0, 1fr); padding: 36px 20px 56px; } .pp-more h2 { padding: 0 20px 18px; }
   .pp-stick { gap: 10px; width: calc(100vw - 16px); bottom: max(8px, env(safe-area-inset-bottom)); } .pp-stick-pic { width: 48px; height: 48px; } .pp-stick button { height: 48px; padding: 0 20px; font-size: 15px; } .pp-stick b { font-size: 14px; }
 }

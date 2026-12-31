@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties, type TouchEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import WishlistButton from "@/components/WishlistButton";
@@ -30,6 +30,51 @@ export function change(p: Piece, c: Choice, index: number, value: string): Choic
   return { ...c, values: v?.values ?? values, shot: v?.imageUrl ?? c.shot };
 }
 
+const position = (p: Piece, shot: string | null) => Math.max(0, p.shots.findIndex((s) => s.url === shot));
+
+/** Where a picture waits while another one is shown: the nearest side, going round. */
+export function side(p: Piece, shot: string | null, n: number) {
+  const away = (n - position(p, shot) + p.shots.length) % p.shots.length;
+  return !away ? undefined : away <= p.shots.length / 2 ? "after" : "before";
+}
+
+/** The next (1) or previous (-1) picture, going round. */
+export const turn = (p: Piece, d: number) => (c: Choice): Choice => ({ ...c, shot: p.shots[(position(p, c.shot) + d + p.shots.length) % p.shots.length]?.url ?? c.shot });
+
+/** Arrows on each side of the picture. */
+export function Arrows({ p, choice, onTurn }: { p: Piece; choice: Choice; onTurn: (d: number) => void }) {
+  if (p.shots.length < 2) return null;
+  return (
+    <div role="group" aria-label="Browse the pictures">
+      {[-1, 1].map((d) => (
+        <button key={d} type="button" className="pc-turn pc-up" data-step={d} style={css({ "--d": 1 })} onClick={() => onTurn(d)} aria-label={d < 0 ? "Previous picture" : "Next picture"}>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d={d < 0 ? "M7 1L3 5l4 4" : "M3 1l4 4-4 4"} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+      ))}
+      <span className="pc-sr" aria-live="polite">Picture {position(p, choice.shot) + 1} of {p.shots.length}</span>
+    </div>
+  );
+}
+
+const SWIPE_PX = 40;
+
+/** A finger sliding sideways turns the picture; up and down still scrolls the page. */
+export function useSwipe(onTurn: (d: number) => void) {
+  const from = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onTouchStart: (e: TouchEvent) => {
+      const one = e.touches.length === 1 && !(e.target as HTMLElement).closest("select");
+      from.current = one ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    },
+    onTouchEnd: (e: TouchEvent) => {
+      if (!from.current) return;
+      const dx = e.changedTouches[0].clientX - from.current.x, dy = e.changedTouches[0].clientY - from.current.y;
+      from.current = null;
+      if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) onTurn(dx < 0 ? 1 : -1);
+    },
+  };
+}
+
 /** Everything to choose and buy, laid over the product's colour. Shared by the opened column and the product page. */
 export default function Detail({ p, choice, variant, added, pick, setChoice, add, full = false, external }: {
   p: Piece; choice: Choice; variant?: PieceVariant; added: boolean;
@@ -42,8 +87,6 @@ export default function Detail({ p, choice, variant, added, pick, setChoice, add
   const stocked = (index: number, value: string) => p.variants.some((v) => v.stock && v.values.every((x, i) => (i === index ? x === value : p.options[i].size || x === choice.values[i])));
   const step = (d: number) => setChoice((c) => ({ ...c, qty: Math.min(99, Math.max(1, c.qty + d)) }));
   const shots = full ? p.shots : p.shots.slice(0, 8);
-  const at = Math.max(0, shots.findIndex((s) => s.url === choice.shot));
-  const turn = (d: number) => setChoice((c) => ({ ...c, shot: shots[(at + d + shots.length) % shots.length].url }));
   return (
     <div className="pc-detail">
       <div className="pc-links pc-up" style={css({ "--d": 0 })}>
@@ -58,13 +101,6 @@ export default function Detail({ p, choice, variant, added, pick, setChoice, add
                 <Image src={s.src} alt="" fill sizes="90px" data-cut={s.cut} />
               </button>
             ))}
-          </div>
-        )}
-        {full && shots.length > 1 && (
-          <div className="pp-turn" role="group" aria-label="Browse the pictures">
-            <button type="button" onClick={() => turn(-1)} aria-label="Previous picture"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 1L3 5l4 4" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg></button>
-            <span aria-live="polite">{at + 1} / {shots.length}</span>
-            <button type="button" onClick={() => turn(1)} aria-label="Next picture"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg></button>
           </div>
         )}
         {!external && <div className="pc-qty" role="group" aria-label="Quantity">
