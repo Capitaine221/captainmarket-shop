@@ -221,4 +221,6 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
   .pc-cats .pc-info { top: auto; width: auto; height: 100%; margin-block: 0; display: flex; flex-direction: column; justify-content: center; } .pc-cats .pc-title { margin-bottom: 3px; font-size: 27px; } .pc-cats :is(.pc-line, .pc-more) { display: none; }
 }
 /* The entrance plays each time the section fades in. */
+.pc-slides .pc-group + .pc-group :is(.pc-pic, .pc-photo, .pc-info, .pc-flat) { animation: none; }
+@media (scripting: enabled) { .pc-cats:not([data-ready]) .pc-group + .pc-group .pc-photo { visibility: hidden; } }
 @media (scripting: enabled) { .ld-duo:not([data-second]) :is(.pc-pic, .pc-photo, .pc-info, .pc-flat) { animation: none; } }

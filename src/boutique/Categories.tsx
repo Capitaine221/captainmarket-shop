@@ -25,6 +25,7 @@ const SIGNS: Record<string, string> = {
 export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card[] }) {
   const [active, setActive] = useState(0);
   const [page, setPage] = useState(0);
+  const [ready, setReady] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const slides = useRef<HTMLDivElement>(null);
   const byKey = useRef(false);
@@ -47,10 +48,22 @@ export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card
     byKey.current = false;
   }, [page]);
 
+  useEffect(() => {
+    // The photos of the next groups are only drawn once this page has arrived, so they never slow the scroll towards it.
+    let wait: ReturnType<typeof setTimeout> | undefined;
+    const seen = new IntersectionObserver(([e]) => {
+      clearTimeout(wait);
+      if (e.isIntersecting) wait = setTimeout(() => { setReady(true); seen.disconnect(); }, 450);
+    }, { threshold: 0.9 });
+    seen.observe(stage.current!);
+    return () => { clearTimeout(wait); seen.disconnect(); };
+  }, []);
+
   const go = (to: number) => slides.current?.scrollTo({ left: to * slides.current.clientWidth, behavior: reduced() ? "instant" : "smooth" });
   const onScroll = () => {
     const el = slides.current!;
     const at = Math.min(groups.length - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)));
+    if (el.scrollLeft > 0) setReady(true);
     if (at !== page) setPage(at);
   };
   const arrow = (step: -1 | 1) => (
@@ -65,6 +78,7 @@ export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card
       <div
         ref={stage}
         className="pc-stage pc-cats"
+        data-ready={ready || undefined}
         onPointerMove={(e) => {
           const col = stage.current?.querySelector<HTMLElement>(".is-active");
           if (col && e.pointerType === "mouse" && !isPhone() && !reduced()) follow(...aim(e, col));
