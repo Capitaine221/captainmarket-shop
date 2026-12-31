@@ -17,6 +17,7 @@ export type Piece = {
   id: string;
   slug: string;
   cat: CatKey;
+  sale: boolean;
   cents: number;
   title: string;
   name: string;
@@ -62,6 +63,7 @@ export function toPiece(p: FullProduct): Piece {
     id: p.id,
     slug: p.slug,
     cat: item.cat,
+    sale: item.sale,
     cents: Math.min(...p.variants.map(effectivePriceCents)),
     title,
     name,

@@ -11,17 +11,19 @@ const isPhone = () => matchMedia("(max-width: 768px)").matches;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const WALK_MS = 1800;
 
-const PER_PAGE = 4;
+const PER_PAGE = 5;
 const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
 
 /** Stands in for the photo of a category that is not on sale yet. */
 const SIGNS: Record<string, string> = {
   hats: "M12 40c0-13 9-22 21-22s21 9 21 22M12 40h42c4 0 7 2 8 5-9 2-20 3-29 3-8 0-15-1-21-3zM33 18v-3",
   watches: "M24 20l2-13h14l2 13M24 46l2 13h14l2-13M33 17a16 16 0 1 1 0 32 16 16 0 0 1 0-32zM33 25v8l6 4",
+  sneakers: "M8 44V26l8 3c4 5 9 9 18 11 12 1 24 3 24 9v3H8zM24 34l4-5M30 38l4-5",
+  sale: "M10 12h20l26 26-20 20-26-26zM21 23h.1",
   accessories: "M14 12c0 16 8 27 19 27s19-11 19-27M33 39v5M33 44l7 7-7 9-7-9z",
 };
 
-/** The categories as columns, inside the landing: four at a time, with arrows on the sides. Each one is a plain link to its products. */
+/** The categories as columns, inside the landing: five at a time, with arrows on the sides. Each one is a plain link to its products. */
 export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card[] }) {
   const [active, setActive] = useState(0);
   const [page, setPage] = useState(0);
@@ -101,7 +103,7 @@ export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card
                     >
                       <div className="pc-flat" />
                       {c.photo ? (
-                        <div className="pc-photo" data-cat={c.framed ? c.slug : "custom"}><Image src={c.photo} alt="" unoptimized={foreign(c.photo)} fill sizes="(max-width: 768px) 45vw, max(24vw, 54vh)" loading="eager" fetchPriority="low" draggable={false} /></div>
+                        <div className="pc-photo" data-cat={c.framed ? c.slug : "custom"}><Image src={c.photo} alt="" unoptimized={foreign(c.photo)} fill sizes="(max-width: 768px) 45vw, max(20vw, 54vh)" loading="eager" fetchPriority="low" draggable={false} /></div>
                       ) : !c.count ? (
                         <div className="pc-photo" data-soon><svg viewBox="0 0 66 66" aria-hidden="true"><path d={SIGNS[c.slug]} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
                       ) : (

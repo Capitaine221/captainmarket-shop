@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { mixed, toPiece } from "@/boutique/pieces";
 import Stage from "@/boutique/Stage";
 import { prisma } from "@/lib/prisma";
-import { CATS } from "@/storefront/catalog";
+import { CATS, toItem } from "@/storefront/catalog";
 import { getStore, productInclude } from "@/storefront/store";
 
 function sortProducts<T extends { title: string; variants: { priceCents: number }[] }>(products: T[], sort: string) {
@@ -27,6 +27,12 @@ async function load(slug: string) {
     where: { slug },
     include: { products: { include: { product: { include: productInclude } } } },
   });
+  if (slug === "sale") {
+    // Everything with a reduced price, plus what was put in the category by hand.
+    const { products } = await getStore();
+    const known = CATS.find((c) => c.slug === slug)!;
+    return { title: known.label, line: category?.description || known.line, products: products.filter((p) => toItem(p).sale) };
+  }
   const known = CATS.find((c) => c.slug === slug);
   if (!category) return known ? { title: known.label, line: known.line, products: [] } : null;
   return {

@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import type { CategoryImages } from "@/boutique/cards";
-import { CATS, toItem } from "./catalog";
+import { CATS, inCat, toItem } from "./catalog";
 import type { PopupItem } from "./PopupCard";
 
 export const productInclude = {
@@ -32,7 +32,7 @@ export const getStore = cache(async () => {
     getCategoryImages(),
   ]);
   const items = products.map(toItem);
-  const cats = CATS.filter((c) => items.some((i) => i.cat === c.key));
+  const cats = CATS.filter((c) => items.some((i) => inCat(i, c.key)));
   return { products, items, cats, images, menu: CATS.filter((c) => c.soon || cats.includes(c)) };
 });
 

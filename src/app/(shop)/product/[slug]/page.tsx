@@ -19,7 +19,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product || product.status !== "ACTIVE") notFound();
 
   const slugs = product.categories.map((c) => c.category.slug);
-  const cat = CATS.find((c) => slugs.includes(c.slug))?.key ?? "tees";
+  const cat = CATS.find((c) => c.key !== "sale" && slugs.includes(c.slug))?.key ?? "tees";
 
   return (
     <div className="pdp">
