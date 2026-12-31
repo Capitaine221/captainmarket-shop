@@ -1,16 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import SortSelect from "@/components/SortSelect";
-import WishlistButton from "@/components/WishlistButton";
 import { useCart } from "@/lib/cart";
 import { aim, useLean, watchRows } from "./hooks";
-import { screens, type Piece, type PieceVariant } from "./pieces";
+import Detail, { change, css, firstChoice, same, tint, type Choice } from "./Detail";
+import { screens, type Piece } from "./pieces";
 
-const css = (v: Record<string, string | number>) => v as CSSProperties;
 const media = (query: string) => (notify: () => void) => {
   const m = matchMedia(query);
   m.addEventListener("change", notify);
@@ -24,21 +23,6 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const Chevron = ({ back = false }: { back?: boolean }) => (
   <svg viewBox="0 0 10 10" aria-hidden="true"><path d={back ? "M7 1L3 5l4 4" : "M3 1l4 4-4 4"} fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
 );
-
-/** Named colours the background can follow; black, white and beige keep the product's own. */
-const TINTS: Record<string, string> = { green: "#5E7131", blue: "#2C74B8", purple: "#7D4590", pink: "#C9465F", navy: "#3F4F8F", red: "#B8323A" };
-const tint = (p: Piece, c: Choice) => TINTS[c.values[p.options.findIndex((o) => /^colou?r$/i.test(o.name))]?.toLowerCase() ?? ""] ?? p.colour;
-
-type Choice = { values: (string | null)[]; shot: string | null; qty: number };
-
-/** Opens on a variant in stock, preferably the one already pictured in the column. */
-function firstChoice(p: Piece): Choice {
-  const stock = p.variants.filter((v) => v.stock);
-  const v = stock.find((x) => x.imageUrl === p.shots[0]?.url) ?? stock[0] ?? p.variants[0];
-  return { values: v?.values ?? [], shot: v?.imageUrl ?? p.shots[0]?.url ?? null, qty: 1 };
-}
-
-const same = (a: (string | null)[], b: (string | null)[]) => a.every((x, i) => x === b[i]);
 
 export default function Stage({ title, line, tabs, pieces }: { title: string; line: string | null; tabs: { href: string; label: string; on: boolean }[]; pieces: Piece[] }) {
   const groups = useMemo(() => screens(pieces), [pieces]);
@@ -180,11 +164,7 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
   const variant = piece?.variants.find((v) => same(v.values, choice.values));
 
   function pick(index: number, value: string) {
-    if (!piece) return;
-    const values = choice.values.map((v, i) => (i === index ? value : v));
-    // A size missing in the new colour moves to one that exists.
-    const v = piece.variants.find((x) => same(x.values, values)) ?? piece.variants.find((x) => x.values[index] === value);
-    setChoice((c) => ({ ...c, values: v?.values ?? values, shot: v?.imageUrl ?? c.shot }));
+    if (piece) setChoice((c) => change(piece, c, index, value));
   }
 
   function add() {
@@ -273,68 +253,6 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
         ))}
       </div>
       {line && <p className="pc-sr">{line}</p>}
-    </div>
-  );
-}
-
-function Detail({ p, choice, variant, added, pick, setChoice, add }: {
-  p: Piece; choice: Choice; variant?: PieceVariant; added: boolean;
-  pick: (index: number, value: string) => void; setChoice: (f: (c: Choice) => Choice) => void; add: () => void;
-}) {
-  const stocked = (index: number, value: string) => p.variants.some((v) => v.stock && v.values.every((x, i) => (i === index ? x === value : p.options[i].size || x === choice.values[i])));
-  const step = (d: number) => setChoice((c) => ({ ...c, qty: Math.min(99, Math.max(1, c.qty + d)) }));
-  return (
-    <div className="pc-detail">
-      <div className="pc-links pc-up" style={css({ "--d": 0 })}>
-        <Link href={`/product/${p.slug}`}>Full details</Link>
-        <WishlistButton slug={p.slug} className="pc-save" />
-      </div>
-      <div className="pc-side pc-up" style={css({ "--d": 1 })}>
-        {p.shots.length > 1 && (
-          <div className="pc-thumbs" role="group" aria-label="Product pictures">
-            {p.shots.slice(0, 8).map((s, n) => (
-              <button key={s.url} type="button" aria-pressed={s.url === choice.shot} aria-label={`View ${n + 1}`} onClick={() => setChoice((c) => ({ ...c, shot: s.url }))}>
-                <Image src={s.src} alt="" fill sizes="90px" data-cut={s.cut} />
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="pc-qty" role="group" aria-label="Quantity">
-          <button type="button" onClick={() => step(-1)} disabled={choice.qty === 1} aria-label="Decrease quantity">−</button>
-          <span aria-live="polite"><b key={choice.qty}>{choice.qty}</b></span>
-          <button type="button" onClick={() => step(1)} aria-label="Increase quantity">+</button>
-        </div>
-      </div>
-      <div className="pc-options pc-up" style={css({ "--d": 2 })}>
-        {p.options.map((o, index) => {
-          if (o.values.length < 2 && !o.size) return null;
-          if (o.values.length > 8 || o.values.some((v) => v.label.length > 12)) {
-            return (
-              <label key={o.name} className="pc-pick">
-                <span>{o.name === "Options" ? "Style" : o.name}</span>
-                <select value={choice.values[index] ?? ""} onChange={(e) => pick(index, e.target.value)}>
-                  {o.values.map((v) => <option key={v.value} value={v.value} disabled={!stocked(index, v.value)}>{v.label}</option>)}
-                </select>
-              </label>
-            );
-          }
-          return (
-            <fieldset key={o.name} className={o.size ? "pc-sizes" : "pc-values"}>
-              <legend className="pc-sr">{o.name}</legend>
-              {o.values.map((v) => (
-                <label key={v.value}>
-                  <input type="radio" name={`${p.id}-${o.name}`} value={v.value} checked={choice.values[index] === v.value} disabled={!stocked(index, v.value)} aria-label={`${o.name} ${v.value}`} onChange={() => pick(index, v.value)} />
-                  <span>{v.label}</span>
-                </label>
-              ))}
-            </fieldset>
-          );
-        })}
-      </div>
-      <div className="pc-buy">
-        <p>{variant?.was && <s>{variant.was}</s>}{variant?.price ?? p.price}</p>
-        <button type="button" onClick={add} disabled={!variant?.stock} aria-live="polite">{!variant?.stock ? "Sold out" : added ? "Added ✓" : "Add to bag"}</button>
-      </div>
     </div>
   );
 }

@@ -6,7 +6,7 @@ const LAND = 0.9;
 
 /** The picture the shopper is looking at: the card's visible slide, the bottom bar's thumbnail, or the product page's main photo. */
 function visiblePicture(from: Element) {
-  const frame = from.closest(".g-pic, .pdp-stick") ?? from.closest(".pdp-main")?.querySelector(".pdp-stage");
+  const frame = from.closest(".g-pic, .pp-stick") ?? from.closest(".pp")?.querySelector(".pc-pic");
   return [...(frame?.querySelectorAll("img") ?? [])].find((img) => img.naturalWidth > 0 && Number(getComputedStyle(img).opacity) > 0.5);
 }
 

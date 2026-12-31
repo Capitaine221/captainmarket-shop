@@ -17,15 +17,15 @@ export default function ShareButton() {
           // clipboard unavailable, ignore
         }
       }}
-      className="flex items-center gap-2 min-h-11 text-cream/80 hover:text-cream mt-6"
+      className="pp-share"
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-4 h-4">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="18" cy="5" r="2.5" />
         <circle cx="6" cy="12" r="2.5" />
         <circle cx="18" cy="19" r="2.5" />
         <path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6" strokeLinecap="round" />
       </svg>
-      {copied ? "Link copied" : "Share"}
+      <span aria-live="polite">{copied ? "Link copied" : "Share"}</span>
     </button>
   );
 }
