@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { brandCollections, helpMenu } from "@/lib/nav";
+import { helpMenu, type NavLink } from "@/lib/nav";
 import type { Cat } from "./catalog";
 import logo from "./logo.png";
 import { BagButton, Icon, MenuDialog, SavedLink } from "./ui";
 
-export default function Shell({ cats, children }: { cats: Cat[]; children: ReactNode }) {
+export default function Shell({ cats, brands, children }: { cats: Cat[]; brands: NavLink[]; children: ReactNode }) {
   const shop = [{ title: "Everything", href: "/category/all" }, ...cats.map((c) => ({ title: c.label, href: `/category/${c.slug}` }))];
   const links = (l: { title: string; href: string }[]) => l.map((x) => <Link key={x.href} href={x.href}>{x.title}</Link>);
   return (
@@ -21,7 +21,7 @@ export default function Shell({ cats, children }: { cats: Cat[]; children: React
           <BagButton />
           <MenuDialog>
             <nav aria-label="Menu" className="v-menu-main">{links(shop)}</nav>
-            <div className="v-menu-side">{links([...brandCollections, ...helpMenu])}</div>
+            <div className="v-menu-side">{links([...brands, ...helpMenu])}</div>
           </MenuDialog>
         </div>
       </header>

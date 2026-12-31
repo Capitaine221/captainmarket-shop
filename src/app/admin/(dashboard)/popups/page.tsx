@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { setPopupActive } from "../../popup-actions";
-import DeletePopupButton from "./DeletePopupButton";
+import { deletePopup, setPopupActive } from "../../popup-actions";
+import ConfirmButton from "../ui/ConfirmButton";
 
 export const dynamic = "force-dynamic";
 
@@ -10,54 +10,54 @@ export default async function PopupsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-6 mb-6">
+      <div className="adm-head">
         <div>
-          <h1 className="text-2xl font-semibold">Pop-up</h1>
-          <p className="text-sm text-neutral-500 mt-1 max-w-2xl">
+          <h1>Pop-up</h1>
+          <p className="text-sm text-[#5C5C58] mt-1 max-w-2xl">
             Un seul pop-up par visite, le plus récent d&apos;abord. Un visiteur qui l&apos;a fermé ne le revoit pas, sauf si tu le modifies.
           </p>
         </div>
-        <Link href="/admin/popups/new" className="bg-black text-white px-4 py-2 rounded-md text-sm shrink-0">
+        <Link href="/admin/popups/new" className="adm-btn shrink-0">
           + Nouveau pop-up
         </Link>
       </div>
 
-      <div className="bg-white rounded-lg border border-neutral-200 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-neutral-50 text-neutral-500 text-left">
+      <div className="adm-panel adm-scroll">
+        <table className="adm-table">
+          <thead>
             <tr>
-              <th className="px-4 py-3">Titre</th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Lien</th>
-              <th className="px-4 py-3">Statut</th>
-              <th className="px-4 py-3"></th>
+              <th>Titre</th>
+              <th>Type</th>
+              <th>Lien</th>
+              <th>Statut</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
             {popups.map((p) => (
-              <tr key={p.id} className="border-t border-neutral-100">
-                <td className="px-4 py-3 font-medium">{p.title}</td>
-                <td className="px-4 py-3">{p.kind === "UPDATE" ? "Mise à jour du site" : "Annonce promo"}</td>
-                <td className="px-4 py-3 max-w-[240px] truncate">{p.linkUrl ?? <span className="text-neutral-400">Aucun</span>}</td>
-                <td className="px-4 py-3">
-                  <span className={`px-2 py-0.5 rounded text-xs ${p.active ? "bg-green-100 text-green-700" : "bg-neutral-100 text-neutral-500"}`}>
+              <tr key={p.id}>
+                <td className="font-medium">{p.title}</td>
+                <td>{p.kind === "UPDATE" ? "Mise à jour du site" : "Annonce promo"}</td>
+                <td className="px-4 py-3 max-w-[240px] truncate">{p.linkUrl ?? <span className="text-[#5C5C58]">Aucun</span>}</td>
+                <td>
+                  <span className="adm-chip" data-tone={p.active ? "on" : undefined}>
                     {p.active ? "Affiché" : "Masqué"}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+                <td><div className="adm-acts">
                   <form action={setPopupActive.bind(null, p.id, !p.active)} className="inline">
-                    <button className="text-blue-600 hover:underline">{p.active ? "Masquer" : "Afficher"}</button>
+                    <button className="adm-link">{p.active ? "Masquer" : "Afficher"}</button>
                   </form>
-                  <Link href={`/admin/popups/${p.id}`} className="text-blue-600 hover:underline">
+                  <Link href={`/admin/popups/${p.id}`} className="adm-link">
                     Modifier
                   </Link>
-                  <DeletePopupButton id={p.id} title={p.title} />
-                </td>
+                  <ConfirmButton action={deletePopup.bind(null, p.id)} question={`Supprimer le pop-up « ${p.title} » ?`} />
+                </div></td>
               </tr>
             ))}
             {popups.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-neutral-400">
+                <td colSpan={5} className="adm-empty">
                   Aucun pop-up pour l&apos;instant.
                 </td>
               </tr>

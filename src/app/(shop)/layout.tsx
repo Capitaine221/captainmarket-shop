@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
-  const [{ cats }, popups] = await Promise.all([getStore(), getPopups()]);
+  const [{ cats, brands }, popups] = await Promise.all([getStore(), getPopups()]);
   return (
     <div lang="en" className={`velours ${serif.variable} ${sans.variable}`}>
-      <Shell cats={cats}>{children}</Shell>
+      <Shell cats={cats} brands={brands}>{children}</Shell>
       <CartDrawer />
       <Popups items={popups} />
     </div>

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { formatCents } from "@/lib/money";
 import { deleteProduct } from "../../actions";
+import ConfirmButton from "../ui/ConfirmButton";
 
 export const dynamic = "force-dynamic";
 
@@ -15,23 +16,23 @@ export default async function ProductsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold">Produits</h1>
-        <Link href="/admin/products/new" className="bg-black text-white px-4 py-2 rounded-md text-sm">
+      <div className="adm-head">
+        <h1>Produits</h1>
+        <Link href="/admin/products/new" className="adm-btn">
           + Nouveau produit
         </Link>
       </div>
 
-      <div className="bg-white rounded-lg border border-neutral-200 overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-neutral-50 text-neutral-500 text-left">
+      <div className="adm-panel adm-scroll">
+        <table className="adm-table">
+          <thead>
             <tr>
-              <th className="px-4 py-3"></th>
-              <th className="px-4 py-3">Titre</th>
-              <th className="px-4 py-3">Statut</th>
-              <th className="px-4 py-3">Prix</th>
-              <th className="px-4 py-3">Stock</th>
-              <th className="px-4 py-3"></th>
+              <th></th>
+              <th>Titre</th>
+              <th>Statut</th>
+              <th>Prix</th>
+              <th>Stock</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -40,53 +41,49 @@ export default async function ProductsPage() {
               const stock = p.variants.reduce((sum, v) => sum + v.inventoryQuantity, 0);
               const onSale = p.variants.some((v) => v.onSale);
               return (
-                <tr key={p.id} className="border-t border-neutral-100">
+                <tr key={p.id}>
                   <td className="px-4 py-2 w-16">
                     {p.images[0] ? (
                       <Image
                         src={p.images[0].url}
                         alt={p.title}
-                        width={40}
-                        height={40}
-                        className="rounded object-cover w-10 h-10"
+                        width={48}
+                        height={48}
+                        className="object-cover w-12 h-12"
                       />
                     ) : (
-                      <div className="w-10 h-10 rounded bg-neutral-100" />
+                      <div className="w-12 h-12 rounded-xl bg-[#F1F1EE]" />
                     )}
                   </td>
-                  <td className="px-4 py-3 font-medium">{p.title}</td>
-                  <td className="px-4 py-3">
+                  <td className="font-medium">{p.title}</td>
+                  <td>
                     <span
-                      className={`px-2 py-0.5 rounded text-xs ${
-                        p.status === "ACTIVE" ? "bg-green-100 text-green-700" : "bg-neutral-100 text-neutral-500"
-                      }`}
+                      className="adm-chip" data-tone={p.status === "ACTIVE" ? "on" : undefined}
                     >
-                      {p.status}
+                      {p.status === "ACTIVE" ? "Actif" : "Brouillon"}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     {formatCents(minPrice || 0)}
                     {onSale && (
-                      <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] uppercase bg-amber-100 text-amber-700">
+                      <span className="adm-chip ml-2" data-tone="wait">
                         Sale
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3">{stock}</td>
-                  <td className="px-4 py-3 text-right space-x-3">
-                    <Link href={`/admin/products/${p.id}`} className="text-blue-600 hover:underline">
+                  <td>{stock}</td>
+                  <td><div className="adm-acts">
+                    <Link href={`/admin/products/${p.id}`} className="adm-link">
                       Modifier
                     </Link>
-                    <form action={deleteProduct.bind(null, p.id)} className="inline">
-                      <button className="text-red-600 hover:underline">Supprimer</button>
-                    </form>
-                  </td>
+                    <ConfirmButton action={deleteProduct.bind(null, p.id)} question={`Supprimer « ${p.title} » ?`} />
+                  </div></td>
                 </tr>
               );
             })}
             {products.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-neutral-400">
+                <td colSpan={6} className="adm-empty">
                   Aucun produit pour l&apos;instant.
                 </td>
               </tr>

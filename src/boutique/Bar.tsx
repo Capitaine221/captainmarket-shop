@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { brandCollections, helpMenu } from "@/lib/nav";
+import { helpMenu, type NavLink } from "@/lib/nav";
 import type { Cat, Item } from "@/storefront/catalog";
 import logo from "@/storefront/logo.png";
 import { BagButton, SavedLink } from "@/storefront/ui";
@@ -7,12 +7,12 @@ import type { Card } from "./cards";
 import { SearchBar, SideMenu } from "./Overlays";
 
 /** The white side bar (a top bar on phones): logo, menu, search, saved, account and bag. */
-export default function Bar({ cats, items, cards }: { cats: Cat[]; items: Item[]; cards: Card[] }) {
+export default function Bar({ cats, items, cards, brands }: { cats: Cat[]; items: Item[]; cards: Card[]; brands: NavLink[] }) {
   return (
     <div className="pc-bar">
       <Link href="/" className="pc-logo" aria-label="CaptainMarket, home" style={{ maskImage: `url(${logo.src})` }} />
       <div className="pc-acts">
-        <SideMenu cards={cards} brands={brandCollections} help={helpMenu} />
+        <SideMenu cards={cards} brands={brands} help={helpMenu} />
         <SearchBar items={items.map((i) => ({ slug: i.slug, title: i.title, price: i.price, kind: cats.find((c) => c.key === i.cat)?.label ?? "", src: i.img?.src ?? null }))} />
         <SavedLink />
         <Link href="/account" aria-label="Account" className="pc-acct">

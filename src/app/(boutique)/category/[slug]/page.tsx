@@ -31,12 +31,12 @@ async function load(slug: string) {
     // Everything with a reduced price, plus what was put in the category by hand.
     const { products } = await getStore();
     const known = CATS.find((c) => c.slug === slug)!;
-    return { title: known.label, line: category?.description || known.line, products: products.filter((p) => toItem(p).sale) };
+    return { title: category?.label || known.label, line: category?.description || known.line, products: products.filter((p) => toItem(p).sale) };
   }
   const known = CATS.find((c) => c.slug === slug);
   if (!category) return known ? { title: known.label, line: known.line, products: [] } : null;
   return {
-    title: known?.label ?? category.name,
+    title: category.label || known?.label || category.name,
     line: category.description || known?.line || null,
     products: category.products.map((pc) => pc.product).filter((p) => p.status === "ACTIVE" && !p.externalUrl),
   };
@@ -45,7 +45,7 @@ async function load(slug: string) {
 export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ sort?: string }> }) {
   const { slug } = await params;
   const { sort = "featured" } = await searchParams;
-  const [data, { cats }] = await Promise.all([load(slug), getStore()]);
+  const [data, { cats, names }] = await Promise.all([load(slug), getStore()]);
   if (!data) notFound();
 
   const sorted = sortProducts(data.products, sort);
@@ -60,7 +60,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       title={data.title}
       line={data.line}
       tabs={tabs.map((t) => ({ href: `/category/${t.slug}`, label: t.label, on: t.slug === slug }))}
-      pieces={products.map(toPiece)}
+      pieces={products.map((p) => toPiece(p, names))}
     />
   );
 }

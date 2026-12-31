@@ -15,7 +15,7 @@ const MENU: Partial<Record<CatKey, string>> = { hats: "/landing/menu-hats.webp",
 async function main() {
   const db = createClient({ url: process.env.TURSO_DATABASE_URL!, authToken: process.env.TURSO_AUTH_TOKEN || undefined });
   const has = new Set((await db.execute('PRAGMA table_info("Category")')).rows.map((r) => String(r.name)));
-  for (const column of ["homeImageUrl", "menuImageUrl"]) {
+  for (const column of ["homeImageUrl", "menuImageUrl", "label"]) {
     if (has.has(column)) continue;
     console.log("+ column", column);
     if (write) await db.execute(`ALTER TABLE "Category" ADD COLUMN "${column}" TEXT`);
@@ -25,7 +25,7 @@ async function main() {
   const { prisma } = await import("../src/lib/prisma");
   const { productInclude } = await import("../src/storefront/store");
   const products = await prisma.product.findMany({ where: { status: "ACTIVE", externalUrl: null }, orderBy: { createdAt: "desc" }, include: productInclude });
-  const cards = toCards(CATS, products.map(toPiece), {});
+  const cards = toCards(CATS, products.map((p) => toPiece(p)), {});
   for (const [i, c] of CATS.entries()) {
     const home = PHOTOS[c.key];
     if (!home) continue;

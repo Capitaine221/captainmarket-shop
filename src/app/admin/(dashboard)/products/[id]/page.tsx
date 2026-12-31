@@ -20,7 +20,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-6">Modifier le produit</h1>
+      <h1 className="mb-7">Modifier le produit</h1>
       <ProductForm product={product} categories={categories} action={updateProduct.bind(null, id)} />
     </div>
   );

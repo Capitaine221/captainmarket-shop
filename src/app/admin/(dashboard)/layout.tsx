@@ -1,6 +1,20 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import logo from "@/storefront/logo.png";
 import { logoutAction } from "../actions";
+import Nav from "./ui/Nav";
+import Saved from "./ui/Saved";
+
+const LINKS = [
+  { href: "/admin", title: "Tableau de bord" },
+  { href: "/admin/products", title: "Produits" },
+  { href: "/admin/categories", title: "Catégories" },
+  { href: "/admin/messages", title: "Messages" },
+  { href: "/admin/popups", title: "Pop-up" },
+  { href: "/admin/extensions", title: "Extensions" },
+  { href: "/admin/orders", title: "Commandes" },
+];
 
 // The unread count must be current, so no admin page is prerendered.
 export const dynamic = "force-dynamic";
@@ -17,50 +31,21 @@ async function countUnread() {
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const unread = await countUnread();
   return (
-    <div className="min-h-screen bg-neutral-100 text-neutral-900">
-      <div className="flex">
-        <aside className="w-56 shrink-0 min-h-screen bg-neutral-950 text-white p-4 flex flex-col">
-          <div className="text-lg font-bold mb-6">CaptainMarket Admin</div>
-          <nav className="flex flex-col gap-1 text-sm flex-1">
-            <Link href="/admin" className="px-3 py-2 rounded hover:bg-neutral-800">
-              Tableau de bord
-            </Link>
-            <Link href="/admin/products" className="px-3 py-2 rounded hover:bg-neutral-800">
-              Produits
-            </Link>
-            <Link href="/admin/categories" className="px-3 py-2 rounded hover:bg-neutral-800">
-              Catégories
-            </Link>
-            <Link href="/admin/messages" className="px-3 py-2 rounded hover:bg-neutral-800 flex items-center justify-between">
-              Messages
-              {unread > 0 && (
-                <span className="min-w-5 px-1.5 rounded-full bg-red-600 text-xs leading-5 text-center">
-                  {unread}
-                  <span className="sr-only"> non lus</span>
-                </span>
-              )}
-            </Link>
-            <Link href="/admin/popups" className="px-3 py-2 rounded hover:bg-neutral-800">
-              Pop-up
-            </Link>
-            <Link href="/admin/extensions" className="px-3 py-2 rounded hover:bg-neutral-800">
-              Extensions
-            </Link>
-            <Link href="/admin/orders" className="px-3 py-2 rounded hover:bg-neutral-800">
-              Commandes
-            </Link>
-            <Link href="/" className="px-3 py-2 rounded hover:bg-neutral-800 mt-4 text-neutral-400">
-              Voir la boutique
-            </Link>
-          </nav>
+    <div className="adm-shell">
+      <aside className="adm-side">
+        <Link href="/admin" className="adm-logo" aria-label="CaptainMarket, tableau de bord" style={{ maskImage: `url(${logo.src})` }} />
+        <Nav links={LINKS} unread={unread} />
+        <div className="adm-out">
+          <Link href="/">Voir la boutique</Link>
           <form action={logoutAction}>
-            <button className="w-full text-left px-3 py-2 rounded hover:bg-neutral-800 text-neutral-400 text-sm">
-              Déconnexion
-            </button>
+            <button>Déconnexion</button>
           </form>
-        </aside>
-        <main className="flex-1 p-8">{children}</main>
-      </div>
+        </div>
+      </aside>
+      <main className="adm-main">{children}</main>
+      <Suspense>
+        <Saved />
+      </Suspense>
     </div>
   );
 }

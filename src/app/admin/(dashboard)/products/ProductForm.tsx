@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ImageUrlField from "../ImageUrlField";
+import SaveButton from "../ui/SaveButton";
 
 type Variant = {
   id?: string;
@@ -64,14 +65,14 @@ export default function ProductForm({
   const selectedCategoryIds = new Set(product?.categories.map((c) => c.categoryId));
 
   return (
-    <form action={action} className="max-w-3xl space-y-6 bg-white p-6 rounded-lg border border-neutral-200">
+    <form action={action} className="max-w-5xl space-y-6 adm-panel adm-form">
       <div>
         <label className="block text-sm font-medium mb-1">Titre</label>
         <input
           name="title"
           defaultValue={product?.title}
           required
-          className="w-full rounded-md border border-neutral-300 px-3 py-2"
+          className="w-full"
         />
       </div>
 
@@ -81,27 +82,27 @@ export default function ProductForm({
           name="description"
           defaultValue={product?.description ?? ""}
           rows={4}
-          className="w-full rounded-md border border-neutral-300 px-3 py-2"
+          className="w-full"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Statut</label>
-        <select
-          name="status"
-          defaultValue={product?.status ?? "ACTIVE"}
-          className="rounded-md border border-neutral-300 px-3 py-2"
-        >
-          <option value="ACTIVE">Actif</option>
-          <option value="DRAFT">Brouillon</option>
-        </select>
+        <p className="block text-sm font-medium mb-1">Statut</p>
+        <div className="flex gap-2">
+          {[["ACTIVE", "Actif"], ["DRAFT", "Brouillon"]].map(([value, text]) => (
+            <label key={value} className="adm-pick">
+              <input type="radio" name="status" value={value} defaultChecked={(product?.status ?? "ACTIVE") === value} />
+              {text}
+            </label>
+          ))}
+        </div>
       </div>
 
       <div>
         <label className="block text-sm font-medium mb-2">Catégories</label>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
-            <label key={c.id} className="flex items-center gap-2 text-sm border border-neutral-200 rounded-md px-3 py-1.5">
+            <label key={c.id} className="adm-pick">
               <input
                 type="checkbox"
                 name="categoryIds"
@@ -112,7 +113,7 @@ export default function ProductForm({
             </label>
           ))}
           {categories.length === 0 && (
-            <p className="text-sm text-neutral-400">Crée d&apos;abord une catégorie.</p>
+            <p className="text-sm text-[#5C5C58]">Crée d&apos;abord une catégorie.</p>
           )}
         </div>
       </div>
@@ -123,7 +124,7 @@ export default function ProductForm({
           <button
             type="button"
             onClick={() => setImages([...images, ""])}
-            className="text-sm text-blue-600"
+            className="adm-link"
           >
             + Ajouter une image
           </button>
@@ -142,12 +143,12 @@ export default function ProductForm({
               />
               {url && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={url} alt="" className="h-9 w-9 object-cover rounded-md border border-neutral-200 shrink-0" />
+                <img src={url} alt="" className="h-9 w-9 object-cover rounded-xl border border-[#D6D6D0] shrink-0" />
               )}
               <button
                 type="button"
                 onClick={() => setImages(images.filter((_, idx) => idx !== i))}
-                className="text-red-500 text-sm px-2 shrink-0"
+                className="adm-link adm-danger shrink-0"
               >
                 Retirer
               </button>
@@ -158,7 +159,7 @@ export default function ProductForm({
 
       <div>
         <label className="block text-sm font-medium mb-2">Options de variantes</label>
-        <p className="text-xs text-neutral-500 mb-2">
+        <p className="text-xs text-[#5C5C58] mb-2">
           Nomme tes options si le produit a des variantes (ex: Couleur, Taille). Laisse vide si le produit
           n&apos;a qu&apos;une seule version.
         </p>
@@ -168,14 +169,14 @@ export default function ProductForm({
             value={option1Name}
             onChange={(e) => setOption1Name(e.target.value)}
             placeholder="Option 1 (ex: Couleur)"
-            className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="flex-1"
           />
           <input
             name="option2Name"
             value={option2Name}
             onChange={(e) => setOption2Name(e.target.value)}
             placeholder="Option 2 (ex: Taille)"
-            className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="flex-1"
           />
         </div>
       </div>
@@ -201,21 +202,21 @@ export default function ProductForm({
                 },
               ])
             }
-            className="text-sm text-blue-600"
+            className="adm-link"
           >
             + Ajouter une variante
           </button>
         </div>
         <div className="overflow-x-auto -mx-6 px-6">
           <div className="grid grid-cols-[1fr_1fr_90px_70px_100px_80px_1fr_1fr_auto] gap-2 items-center min-w-[1020px]">
-            <span className="text-xs text-neutral-400">{option1Name || "Option 1"}</span>
-            <span className="text-xs text-neutral-400">{option2Name || "Option 2"}</span>
-            <span className="text-xs text-neutral-400">Prix</span>
-            <span className="text-xs text-neutral-400">En réduction</span>
-            <span className="text-xs text-neutral-400">Prix réduit</span>
-            <span className="text-xs text-neutral-400">Stock</span>
-            <span className="text-xs text-neutral-400">SKU</span>
-            <span className="text-xs text-neutral-400">Image URL</span>
+            <span className="text-xs text-[#5C5C58]">{option1Name || "Option 1"}</span>
+            <span className="text-xs text-[#5C5C58]">{option2Name || "Option 2"}</span>
+            <span className="text-xs text-[#5C5C58]">Prix</span>
+            <span className="text-xs text-[#5C5C58]">En réduction</span>
+            <span className="text-xs text-[#5C5C58]">Prix réduit</span>
+            <span className="text-xs text-[#5C5C58]">Stock</span>
+            <span className="text-xs text-[#5C5C58]">SKU</span>
+            <span className="text-xs text-[#5C5C58]">Image URL</span>
             <span />
             {variants.map((v, i) => (
               <div key={i} className="contents">
@@ -229,7 +230,7 @@ export default function ProductForm({
                     setVariants(next);
                   }}
                   placeholder="Ex: Noir"
-                  className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                 
                 />
                 <input
                   name="variant_option2"
@@ -240,7 +241,7 @@ export default function ProductForm({
                     setVariants(next);
                   }}
                   placeholder="Ex: Medium"
-                  className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                 
                 />
                 <input
                   name="variant_price"
@@ -253,7 +254,7 @@ export default function ProductForm({
                     next[i] = { ...next[i], priceCents: Math.round(parseFloat(e.target.value || "0") * 100) };
                     setVariants(next);
                   }}
-                  className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                 
                 />
                 <div className="flex justify-center">
                   <input
@@ -283,7 +284,6 @@ export default function ProductForm({
                     setVariants(next);
                   }}
                   placeholder="Prix réduit"
-                  className="rounded-md border border-neutral-300 px-3 py-2 text-sm disabled:bg-neutral-100 disabled:text-neutral-400"
                 />
                 <input
                   name="variant_stock"
@@ -295,7 +295,7 @@ export default function ProductForm({
                     next[i] = { ...next[i], inventoryQuantity: parseInt(e.target.value || "0", 10) };
                     setVariants(next);
                   }}
-                  className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                 
                 />
                 <input
                   name="variant_sku"
@@ -305,7 +305,7 @@ export default function ProductForm({
                     next[i] = { ...next[i], sku: e.target.value };
                     setVariants(next);
                   }}
-                  className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                 
                 />
                 <ImageUrlField
                   name="variant_image"
@@ -319,7 +319,7 @@ export default function ProductForm({
                 <button
                   type="button"
                   onClick={() => setVariants(variants.filter((_, idx) => idx !== i))}
-                  className="text-red-500 text-sm"
+                  className="adm-link adm-danger"
                 >
                   Retirer
                 </button>
@@ -329,9 +329,7 @@ export default function ProductForm({
         </div>
       </div>
 
-      <button type="submit" className="bg-black text-white px-5 py-2.5 rounded-md text-sm">
-        Enregistrer
-      </button>
+      <SaveButton />
     </form>
   );
 }

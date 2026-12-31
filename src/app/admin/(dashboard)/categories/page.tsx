@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { CATS } from "@/storefront/catalog";
+import { siteName } from "@/storefront/names";
 import { deleteCategory } from "../../actions";
+import ConfirmButton from "../ui/ConfirmButton";
 
 export const dynamic = "force-dynamic";
 
@@ -19,55 +21,55 @@ export default async function CategoriesPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold">Catégories</h1>
-        <Link href="/admin/categories/new" className="bg-black text-white px-4 py-2 rounded-md text-sm">
+      <div className="adm-head">
+        <h1>Catégories</h1>
+        <Link href="/admin/categories/new" className="adm-btn">
           + Nouvelle catégorie
         </Link>
       </div>
 
-      <div className="bg-white rounded-lg border border-neutral-200 overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-neutral-50 text-neutral-500 text-left">
+      <div className="adm-panel adm-scroll">
+        <table className="adm-table">
+          <thead>
             <tr>
-              <th className="px-4 py-3">Accueil</th>
-              <th className="px-4 py-3">Mini-menu</th>
-              <th className="px-4 py-3">Nom</th>
-              <th className="px-4 py-3">Slug</th>
-              <th className="px-4 py-3">Produits</th>
-              <th className="px-4 py-3"></th>
+              <th>Accueil</th>
+              <th>Mini-menu</th>
+              <th>Nom sur le site</th>
+              <th>Nom dans l&apos;admin</th>
+              <th>Adresse</th>
+              <th>Produits</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
             {categories.map((c) => (
-              <tr key={c.id} className="border-t border-neutral-100">
+              <tr key={c.id}>
                 {[c.homeImageUrl, c.menuImageUrl].map((src, i) => (
                   <td key={i} className="px-4 py-2">
                     {src && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={src} alt="" loading="lazy" className={`h-14 w-12 rounded border border-neutral-200 bg-neutral-100 ${src.startsWith("/cutouts/") ? "object-contain" : "object-cover object-top"}`} />
+                      <img src={src} alt="" loading="lazy" className={`h-14 w-12 bg-[#F1F1EE] ${src.startsWith("/cutouts/") ? "object-contain" : "object-cover object-top"}`} />
                     )}
                   </td>
                 ))}
-                <td className="px-4 py-3 font-medium">
-                  {c.name}
-                  {place(c.slug) < CATS.length && (CATS[place(c.slug)].soon || c._count.products > 0) && <span className="ml-2 rounded bg-neutral-100 px-2 py-0.5 text-xs font-normal text-neutral-600">Menu : {CATS[place(c.slug)].label}</span>}
+                <td className="font-semibold">
+                  {siteName(c)}
+                  {place(c.slug) < CATS.length && (CATS[place(c.slug)].soon || c._count.products > 0) && <span className="adm-chip ml-2" data-tone="wait">Menu</span>}
                 </td>
-                <td className="px-4 py-3 text-neutral-500">{c.slug}</td>
-                <td className="px-4 py-3">{c._count.products}</td>
-                <td className="px-4 py-3 text-right space-x-3">
-                  <Link href={`/admin/categories/${c.id}`} className="text-blue-600 hover:underline">
+                <td>{c.name}</td>
+                <td className="text-[#5C5C58]">{c.slug}</td>
+                <td>{c._count.products}</td>
+                <td><div className="adm-acts">
+                  <Link href={`/admin/categories/${c.id}`} className="adm-link">
                     Modifier
                   </Link>
-                  <form action={deleteCategory.bind(null, c.id)} className="inline">
-                    <button className="text-red-600 hover:underline">Supprimer</button>
-                  </form>
-                </td>
+                  <ConfirmButton action={deleteCategory.bind(null, c.id)} question={`Supprimer la catégorie « ${c.name} » ?`} detail="Ses produits restent dans la boutique. Cette action est définitive." />
+                </div></td>
               </tr>
             ))}
             {categories.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-neutral-400">
+                <td colSpan={7} className="adm-empty">
                   Aucune catégorie pour l&apos;instant.
                 </td>
               </tr>

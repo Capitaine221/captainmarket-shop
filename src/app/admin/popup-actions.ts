@@ -49,7 +49,7 @@ export async function savePopup(id: string | null, _prev: PopupFormState, formDa
   else await prisma.popup.create({ data });
 
   refresh();
-  redirect("/admin/popups");
+  redirect("/admin/popups?ok=popup");
 }
 
 export async function setPopupActive(id: string, active: boolean) {

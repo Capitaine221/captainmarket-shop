@@ -16,12 +16,14 @@ export default function ImageUrlField({
   className?: string;
 }) {
   const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
 
+    setError("");
     setUploading(true);
     try {
       const formData = new FormData();
@@ -31,25 +33,27 @@ export default function ImageUrlField({
       if (!res.ok) throw new Error(data.error || "Échec de l'upload.");
       onChange(data.url);
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Échec de l'upload.");
+      setError(err instanceof Error ? err.message : "Échec de l'upload.");
     } finally {
       setUploading(false);
     }
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-1 flex-wrap gap-2">
       <input
         name={name}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={className || "flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"}
+        className={className || "min-w-0 flex-1"}
       />
-      <label className="shrink-0 flex items-center text-xs text-blue-600 cursor-pointer px-3 border border-neutral-300 rounded-md hover:bg-neutral-50">
-        {uploading ? "..." : "Choisir"}
-        <input type="file" accept="image/*" className="hidden" onChange={handleFile} disabled={uploading} />
+      <label className="adm-link shrink-0 self-center cursor-pointer has-focus-visible:outline-2">
+        {uploading && <span className="adm-spin" aria-hidden="true" />}
+        {uploading ? "Envoi…" : "Choisir"}
+        <input type="file" accept="image/*" className="sr-only" onChange={handleFile} disabled={uploading} />
       </label>
+      {error && <p role="alert" className="w-full text-sm text-[#C2272D]">{error}</p>}
     </div>
   );
 }

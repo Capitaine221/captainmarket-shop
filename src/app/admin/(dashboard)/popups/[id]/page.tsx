@@ -9,7 +9,7 @@ export default async function EditPopupPage({ params }: { params: Promise<{ id: 
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-6">Modifier le pop-up</h1>
+      <h1 className="mb-7">Modifier le pop-up</h1>
       <PopupForm popup={popup} />
     </div>
   );

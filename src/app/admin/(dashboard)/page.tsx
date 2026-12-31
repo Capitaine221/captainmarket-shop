@@ -1,7 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 export const dynamic = "force-dynamic";
+
+/** Taken from the categories of the home page. */
+const COLOURS = ["#5E7131", "#0A45B0", "#C23A86", "#F4C61E"];
 
 export default async function AdminDashboard() {
   const [productCount, categoryCount, orderCount, revenue] = await Promise.all([
@@ -26,16 +30,12 @@ export default async function AdminDashboard() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-6">Tableau de bord</h1>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {stats.map((s) => (
-          <Link
-            key={s.label}
-            href={s.href}
-            className="bg-white rounded-lg border border-neutral-200 p-5 hover:shadow-sm transition"
-          >
-            <div className="text-sm text-neutral-500">{s.label}</div>
-            <div className="text-2xl font-semibold mt-1">{s.value}</div>
+      <h1 className="mb-7">Tableau de bord</h1>
+      <div className="adm-stats">
+        {stats.map((s, i) => (
+          <Link key={s.label} href={s.href} className="adm-stat" data-dark={COLOURS[i] === "#F4C61E" || undefined} style={{ "--c": COLOURS[i], "--i": i } as CSSProperties}>
+            {s.label}
+            <b>{s.value}</b>
           </Link>
         ))}
       </div>

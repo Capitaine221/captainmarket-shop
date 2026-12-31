@@ -7,7 +7,7 @@ export default async function NewProductPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-6">Nouveau produit</h1>
+      <h1 className="mb-7">Nouveau produit</h1>
       <ProductForm categories={categories} action={createProduct} />
     </div>
   );

@@ -44,19 +44,23 @@ export type FullProduct = Omit<RawProduct, "variants"> & {
 
 const hash = (s: string) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-export function toPiece(p: FullProduct): Piece {
+/** Names chosen in the admin, by category address. */
+export type Names = Record<string, string>;
+
+export function toPiece(p: FullProduct, names: Names = {}): Piece {
   const item = toItem(p);
   const title = cleanTitle(p.title);
   const brand = title.match(BRAND)?.[1];
   const rest = brand ? title.slice(brand.length).trim() : title;
-  const label = CATS.find((c) => c.key === item.cat)?.label ?? "";
+  const cat = CATS.find((c) => c.key === item.cat);
+  const label = cat ? names[cat.slug] ?? cat.label : "";
   const cap = rest.charAt(0).toUpperCase() + rest.slice(1);
   // Short names take the brand as their first line, so every title fills two lines.
   const short = !!brand && rest.length <= 18;
   const name = short ? `${brand}\n${cap}` : cap;
   const words = rest.split(/\s+/);
   const look = LOOKS[p.slug];
-  const names = [p.option1Name, p.option2Name, p.option3Name];
+  const optionNames = [p.option1Name, p.option2Name, p.option3Name];
   const urls = [...new Set([...p.images.map((i) => i.url), ...p.variants.flatMap((v) => v.imageUrl ?? [])])];
 
   return {
@@ -75,7 +79,7 @@ export function toPiece(p: FullProduct): Piece {
     was: item.was,
     soldOut: item.soldOut,
     shots: urls.map((url) => ({ url, ...cutout(url) })),
-    options: names.flatMap((n, i) => {
+    options: optionNames.flatMap((n, i) => {
       if (!n) return [];
       const values = [...new Set(p.variants.flatMap((v) => [v.option1Value, v.option2Value, v.option3Value][i] ?? []))];
       const size = values.every((v) => v.toLowerCase() in SIZES);
@@ -89,7 +93,7 @@ export function toPiece(p: FullProduct): Piece {
       price: formatCents(effectivePriceCents(v)),
       was: v.onSale && v.salePriceCents != null ? formatCents(v.priceCents) : null,
       stock: v.inventoryQuantity > 0,
-      values: names.flatMap((n, i) => (n ? [[v.option1Value, v.option2Value, v.option3Value][i]] : [])),
+      values: optionNames.flatMap((n, i) => (n ? [[v.option1Value, v.option2Value, v.option3Value][i]] : [])),
       imageUrl: v.imageUrl ?? null,
     })),
   };

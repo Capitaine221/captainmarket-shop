@@ -3,6 +3,8 @@ import { formatCents } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
+const STATUS: Record<string, string> = { PAID: "Payée", CANCELLED: "Annulée", PENDING: "En attente" };
+
 export default async function OrdersPage() {
   const orders = await prisma.order.findMany({
     orderBy: { createdAt: "desc" },
@@ -11,43 +13,37 @@ export default async function OrdersPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-6">Commandes</h1>
-      <div className="bg-white rounded-lg border border-neutral-200 overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-neutral-50 text-neutral-500 text-left">
+      <h1 className="mb-7">Commandes</h1>
+      <div className="adm-panel adm-scroll">
+        <table className="adm-table">
+          <thead>
             <tr>
-              <th className="px-4 py-3">Date</th>
-              <th className="px-4 py-3">Client</th>
-              <th className="px-4 py-3">Articles</th>
-              <th className="px-4 py-3">Total</th>
-              <th className="px-4 py-3">Statut</th>
+              <th>Date</th>
+              <th>Client</th>
+              <th>Articles</th>
+              <th>Total</th>
+              <th>Statut</th>
             </tr>
           </thead>
           <tbody>
             {orders.map((o) => (
-              <tr key={o.id} className="border-t border-neutral-100">
-                <td className="px-4 py-3">{o.createdAt.toLocaleDateString("fr-CA")}</td>
-                <td className="px-4 py-3">{o.email}</td>
-                <td className="px-4 py-3">{o.items.reduce((n, i) => n + i.quantity, 0)}</td>
-                <td className="px-4 py-3">{formatCents(o.totalCents, o.currency)}</td>
-                <td className="px-4 py-3">
+              <tr key={o.id}>
+                <td>{o.createdAt.toLocaleDateString("fr-CA")}</td>
+                <td>{o.email}</td>
+                <td>{o.items.reduce((n, i) => n + i.quantity, 0)}</td>
+                <td>{formatCents(o.totalCents, o.currency)}</td>
+                <td>
                   <span
-                    className={`px-2 py-0.5 rounded text-xs ${
-                      o.status === "PAID"
-                        ? "bg-green-100 text-green-700"
-                        : o.status === "CANCELLED"
-                        ? "bg-red-100 text-red-700"
-                        : "bg-yellow-100 text-yellow-700"
-                    }`}
+                    className="adm-chip" data-tone={o.status === "PAID" ? "on" : o.status === "CANCELLED" ? "off" : "wait"}
                   >
-                    {o.status}
+                    {STATUS[o.status] ?? o.status}
                   </span>
                 </td>
               </tr>
             ))}
             {orders.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-neutral-400">
+                <td colSpan={5} className="adm-empty">
                   Aucune commande pour l&apos;instant.
                 </td>
               </tr>

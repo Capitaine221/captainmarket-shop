@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/money";
+import { originalName } from "@/storefront/names";
 import { createAdminSession, destroyAdminSession, requireAdmin } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { safeCompare } from "@/lib/safeCompare";
@@ -36,6 +37,12 @@ export async function logoutAction() {
 
 // ---------- Categories ----------
 
+/** The name shown on the site. Left empty or unchanged, the category keeps its original one. */
+function siteLabel(formData: FormData, slug: string) {
+  const label = String(formData.get("label") ?? "").trim().slice(0, 40);
+  return label && label !== originalName(slug) ? label : null;
+}
+
 export async function createCategory(formData: FormData) {
   await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
@@ -47,11 +54,11 @@ export async function createCategory(formData: FormData) {
   const existing = await prisma.category.findUnique({ where: { slug } });
   if (existing) slug = `${slug}-${Date.now().toString(36)}`;
 
-  await prisma.category.create({ data: { name, slug, description, imageUrl } });
+  await prisma.category.create({ data: { name, label: siteLabel(formData, slug), slug, description, imageUrl } });
   revalidatePath("/admin/categories");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   triggerCatalogRebuild();
-  redirect("/admin/categories");
+  redirect("/admin/categories?ok=categorie");
 }
 
 export async function updateCategory(id: string, formData: FormData) {
@@ -64,21 +71,22 @@ export async function updateCategory(id: string, formData: FormData) {
   // Only the categories of the shop's menus have these two fields in their form.
   const picture = (field: string) => (formData.has(field) ? String(formData.get(field)).trim() || null : undefined);
 
+  const { slug } = await prisma.category.findUniqueOrThrow({ where: { id }, select: { slug: true } });
   await prisma.category.update({
     where: { id },
-    data: { name, description, imageUrl, homeImageUrl: picture("homeImageUrl"), menuImageUrl: picture("menuImageUrl") },
+    data: { name, label: siteLabel(formData, slug), description, imageUrl, homeImageUrl: picture("homeImageUrl"), menuImageUrl: picture("menuImageUrl") },
   });
   revalidatePath("/admin/categories");
   revalidatePath("/", "layout");
   triggerCatalogRebuild();
-  redirect("/admin/categories");
+  redirect("/admin/categories?ok=categorie");
 }
 
 export async function deleteCategory(id: string) {
   await requireAdmin();
   await prisma.category.delete({ where: { id } });
   revalidatePath("/admin/categories");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   triggerCatalogRebuild();
 }
 
@@ -167,7 +175,7 @@ export async function createProduct(formData: FormData) {
   revalidatePath("/admin/products");
   revalidatePath("/");
   triggerCatalogRebuild();
-  redirect("/admin/products");
+  redirect("/admin/products?ok=produit");
 }
 
 export async function updateProduct(id: string, formData: FormData) {
@@ -237,7 +245,7 @@ export async function updateProduct(id: string, formData: FormData) {
   revalidatePath("/admin/products");
   revalidatePath("/");
   triggerCatalogRebuild();
-  redirect("/admin/products");
+  redirect("/admin/products?ok=produit");
 }
 
 export async function deleteProduct(id: string) {
