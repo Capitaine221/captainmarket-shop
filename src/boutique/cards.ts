@@ -12,7 +12,7 @@ const usable = (url: string | null | undefined) => (url && /^(\/(?!\/)|https:\/\
 export const foreign = (src: string) => src.startsWith("https://") && !src.startsWith("https://cdn.shopify.com/");
 
 /** Colours of the categories that have no product to take one from yet. */
-const SOON: Partial<Record<CatKey, string>> = { hats: "#1F7A6D", watches: "#94691B", accessories: "#6A4A9C", sneakers: "#2E7D4F", sale: "#9A6A00" };
+const SOON: Partial<Record<CatKey, string>> = { hats: "#1F7A6D", watches: "#94691B", accessories: "#6A4A9C", sneakers: "#1B7D5A", sale: "#9A6A00" };
 
 /** The product that stands for each category, and the colour behind it. Without one, the category's first product is used. */
 const FACES: Partial<Record<CatKey, [slug: string, colour: string]>> = {
@@ -24,7 +24,7 @@ const FACES: Partial<Record<CatKey, [slug: string, colour: string]>> = {
 };
 
 /** Original photos, used until the admin holds another one. Their framing is set one by one in boutique.css. */
-export const PHOTOS: Partial<Record<CatKey, string>> = { tees: "/landing/cat-tees.webp", hoodies: "/landing/cat-hoodies.webp", shorts: "/landing/cat-shorts.webp", pants: "/landing/cat-pants-full.webp", hats: "/landing/cat-hats.webp", perfumes: "/landing/cat-perfume.webp", watches: "/landing/cat-watches.webp", accessories: "/landing/cat-accessories.webp" };
+export const PHOTOS: Partial<Record<CatKey, string>> = { tees: "/landing/cat-tees.webp", hoodies: "/landing/cat-hoodies.webp", shorts: "/landing/cat-shorts.webp", pants: "/landing/cat-pants-full.webp", hats: "/landing/cat-hats.webp", perfumes: "/landing/cat-perfume.webp", watches: "/landing/cat-watches.webp", accessories: "/landing/cat-accessories.webp", sneakers: "/landing/cat-shoes.webp", sale: "/landing/cat-sale.webp" };
 
 export function toCards(cats: Cat[], pieces: Piece[], images: CategoryImages): Card[] {
   return cats.map((c) => {

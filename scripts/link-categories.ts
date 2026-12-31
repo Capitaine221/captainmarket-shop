@@ -10,7 +10,7 @@ import { toPiece } from "../src/boutique/pieces";
 import { CATS, type CatKey } from "../src/storefront/catalog";
 
 const write = process.argv.includes("--write");
-const MENU: Partial<Record<CatKey, string>> = { hats: "/landing/menu-hats.webp", watches: "/landing/menu-watches.webp", accessories: "/landing/menu-accessories.webp" };
+const MENU: Partial<Record<CatKey, string>> = { hats: "/landing/menu-hats.webp", watches: "/landing/menu-watches.webp", accessories: "/landing/menu-accessories.webp", sneakers: "/landing/menu-shoes.webp", sale: "/landing/menu-sale.webp" };
 
 async function main() {
   const db = createClient({ url: process.env.TURSO_DATABASE_URL!, authToken: process.env.TURSO_AUTH_TOKEN || undefined });
