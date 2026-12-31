@@ -16,7 +16,7 @@ type Variant = {
   option2Value?: string | null;
   imageUrl?: string | null;
 };
-type ProductImage = { url: string };
+type ProductImage = { url: string; option1Value?: string | null };
 type Category = { id: string; name: string };
 
 type Product = {
@@ -59,9 +59,10 @@ export default function ProductForm({
           },
         ]
   );
-  const [images, setImages] = useState<string[]>(
-    product?.images.length ? product.images.map((i) => i.url) : [""]
+  const [images, setImages] = useState<{ url: string; option: string }[]>(
+    product?.images.length ? product.images.map((i) => ({ url: i.url, option: i.option1Value ?? "" })) : [{ url: "", option: "" }]
   );
+  const looks = [...new Set(variants.map((v) => v.option1Value?.trim() ?? "").filter(Boolean))];
   const selectedCategoryIds = new Set(product?.categories.map((c) => c.categoryId));
 
   return (
@@ -123,27 +124,46 @@ export default function ProductForm({
           <label className="block text-sm font-medium">Images</label>
           <button
             type="button"
-            onClick={() => setImages([...images, ""])}
+            onClick={() => setImages([...images, { url: "", option: "" }])}
             className="adm-link"
           >
             + Ajouter une image
           </button>
         </div>
+        {looks.length > 1 && (
+          <p className="text-xs text-[#5C5C58] mb-2">
+            Choisis quelle version chaque image montre. Sur le site, seules les images de la version choisie s&apos;affichent, plus celles marquées « Toutes ».
+          </p>
+        )}
         <div className="space-y-2">
-          {images.map((url, i) => (
-            <div key={i} className="flex gap-2 items-center">
+          {images.map(({ url, option }, i) => (
+            <div key={i} className="flex flex-wrap gap-2 items-center">
               <ImageUrlField
                 name="image_url"
                 value={url}
                 onChange={(next) => {
                   const nextImages = [...images];
-                  nextImages[i] = next;
+                  nextImages[i] = { ...nextImages[i], url: next };
                   setImages(nextImages);
                 }}
               />
               {url && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={url} alt="" className="h-9 w-9 object-cover rounded-xl border border-[#D6D6D0] shrink-0" />
+              )}
+              {looks.length > 1 ? (
+                <select
+                  name="image_option"
+                  aria-label={`${option1Name || "Option"} montrée par l'image ${i + 1}`}
+                  value={looks.includes(option) ? option : ""}
+                  onChange={(e) => setImages(images.map((x, idx) => (idx === i ? { ...x, option: e.target.value } : x)))}
+                  className="shrink-0"
+                >
+                  <option value="">Toutes</option>
+                  {looks.map((l) => <option key={l} value={l}>{l}</option>)}
+                </select>
+              ) : (
+                <input type="hidden" name="image_option" value={option} />
               )}
               <button
                 type="button"
@@ -228,6 +248,10 @@ export default function ProductForm({
                     const next = [...variants];
                     next[i] = { ...next[i], option1Value: e.target.value };
                     setVariants(next);
+                    // Renaming a colour takes its pictures along.
+                    const before = v.option1Value?.trim();
+                    const after = e.target.value.trim();
+                    if (before && !next.some((x) => x.option1Value?.trim() === before)) setImages(images.map((x) => (x.option === before ? { ...x, option: after } : x)));
                   }}
                   placeholder="Ex: Noir"
                  

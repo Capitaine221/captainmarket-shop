@@ -11,7 +11,7 @@ const BRAND = /^(B4P3 x CHR0M3 H34RTS|CHR0M3 H34RTS|B4P3|BAPE|3ssentials|Hellsta
 const PLAIN = /^(the|a|and|x|in|with|full|double|light|graphic|\d+ml)$/i;
 const SIZES: Record<string, string> = { small: "S", medium: "M", large: "L", xlarge: "XL", "x-large": "XL", xxlarge: "XXL" };
 
-export type Shot = { url: string; src: string; cut: boolean };
+export type Shot = { url: string; src: string; cut: boolean; option1Value: string | null };
 export type PieceVariant = { id: string; title: string; cents: number; price: string; was: string | null; stock: boolean; values: (string | null)[]; imageUrl: string | null };
 export type Piece = {
   id: string;
@@ -61,7 +61,10 @@ export function toPiece(p: FullProduct, names: Names = {}): Piece {
   const words = rest.split(/\s+/);
   const look = LOOKS[p.slug];
   const optionNames = [p.option1Name, p.option2Name, p.option3Name];
-  const urls = [...new Set([...p.images.map((i) => i.url), ...p.variants.flatMap((v) => v.imageUrl ?? [])])];
+  const linked = p.images.some((i) => i.option1Value);
+  const urls = new Map<string, string | null>();
+  for (const i of p.images) if (!urls.has(i.url)) urls.set(i.url, i.option1Value ?? null);
+  for (const v of p.variants) if (v.imageUrl && !urls.has(v.imageUrl)) urls.set(v.imageUrl, linked ? v.option1Value : null);
 
   return {
     id: p.id,
@@ -78,7 +81,7 @@ export function toPiece(p: FullProduct, names: Names = {}): Piece {
     price: item.price,
     was: item.was,
     soldOut: item.soldOut,
-    shots: urls.map((url) => ({ url, ...cutout(url) })),
+    shots: [...urls].map(([url, option1Value]) => ({ url, option1Value, ...cutout(url) })),
     options: optionNames.flatMap((n, i) => {
       if (!n) return [];
       const values = [...new Set(p.variants.flatMap((v) => [v.option1Value, v.option2Value, v.option3Value][i] ?? []))];

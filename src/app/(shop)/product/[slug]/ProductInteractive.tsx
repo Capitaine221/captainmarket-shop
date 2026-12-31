@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/lib/cart";
 import { effectivePriceCents, formatCents } from "@/lib/money";
-import { cutout } from "@/storefront/catalog";
+import { cutout, picturesFor } from "@/storefront/catalog";
 import { flyToBasket } from "@/storefront/fly";
 import WishlistButton from "@/components/WishlistButton";
 
@@ -21,7 +21,7 @@ type Variant = {
   imageUrl: string | null;
 };
 
-type ProductImg = { url: string };
+type ProductImg = { url: string; option1Value?: string | null };
 
 /** Height of the shop header, which stays at the top of the product page. */
 const HEADER_PX = 64;
@@ -58,7 +58,7 @@ export default function ProductInteractive({
     activeOptionNames.map((_, i) => (initialVariant ? variantOptionValue(initialVariant, i) : null))
   );
   const [activeImageUrl, setActiveImageUrl] = useState<string | null>(
-    initialVariant?.imageUrl ?? images[0]?.url ?? null
+    initialVariant?.imageUrl ?? picturesFor(images, initialVariant?.option1Value)[0]?.url ?? null
   );
   const [quantity, setQuantity] = useState(1);
   const addItem = useCart((s) => s.addItem);
@@ -86,7 +86,8 @@ export default function ProductInteractive({
 
   const outOfStock = !matchedVariant || matchedVariant.inventoryQuantity <= 0;
 
-  const galleryImages = images.length > 0 ? images : matchedVariant?.imageUrl ? [{ url: matchedVariant.imageUrl }] : [];
+  // Only the pictures of the chosen colour, when they are linked to one.
+  const galleryImages = images.length > 0 ? picturesFor(images, selected[0]) : matchedVariant?.imageUrl ? [{ url: matchedVariant.imageUrl }] : [];
   const activeIndex = Math.max(
     0,
     galleryImages.findIndex((img) => img.url === activeImageUrl)
@@ -100,9 +101,10 @@ export default function ProductInteractive({
     const nextVariant = variants.find((v) =>
       activeOptionNames.every((_, i) => variantOptionValue(v, i) === next[i])
     );
-    if (nextVariant?.imageUrl) {
-      setActiveImageUrl(nextVariant.imageUrl);
-    }
+    // Another size of the same colour keeps the picture on screen.
+    const shown = picturesFor(images, next[0]);
+    if (nextVariant?.imageUrl && nextVariant.imageUrl !== matchedVariant?.imageUrl) setActiveImageUrl(nextVariant.imageUrl);
+    else if (shown.length && !shown.some((i) => i.url === activeImageUrl)) setActiveImageUrl(nextVariant?.imageUrl ?? shown[0].url);
   }
 
   function isValueAvailable(index: number, value: string) {
@@ -125,7 +127,7 @@ export default function ProductInteractive({
         title,
         variantTitle: matchedVariant.title,
         priceCents: effectivePriceCents(matchedVariant),
-        imageUrl: matchedVariant.imageUrl ?? images[0]?.url ?? null,
+        imageUrl: matchedVariant.imageUrl ?? galleryImages[0]?.url ?? null,
       },
       quantity
     );
@@ -144,7 +146,7 @@ export default function ProductInteractive({
     io.observe(button);
     return () => io.disconnect();
   }, []);
-  const stickyImage = activeImageUrl ?? images[0]?.url;
+  const stickyImage = activeImageUrl ?? galleryImages[0]?.url;
 
   function goToImage(delta: number) {
     if (galleryImages.length === 0) return;

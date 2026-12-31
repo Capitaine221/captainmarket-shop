@@ -8,6 +8,7 @@ import SortSelect from "@/components/SortSelect";
 import WishlistButton from "@/components/WishlistButton";
 import { useCart } from "@/lib/cart";
 import { aim, useLean, watchRows } from "./hooks";
+import { picturesFor } from "@/storefront/catalog";
 import { screens, type Piece, type PieceVariant } from "./pieces";
 
 const css = (v: Record<string, string | number>) => v as CSSProperties;
@@ -35,7 +36,7 @@ type Choice = { values: (string | null)[]; shot: string | null; qty: number };
 function firstChoice(p: Piece): Choice {
   const stock = p.variants.filter((v) => v.stock);
   const v = stock.find((x) => x.imageUrl === p.shots[0]?.url) ?? stock[0] ?? p.variants[0];
-  return { values: v?.values ?? [], shot: v?.imageUrl ?? p.shots[0]?.url ?? null, qty: 1 };
+  return { values: v?.values ?? [], shot: v?.imageUrl ?? picturesFor(p.shots, v?.values[0])[0]?.url ?? null, qty: 1 };
 }
 
 const same = (a: (string | null)[], b: (string | null)[]) => a.every((x, i) => x === b[i]);
@@ -184,7 +185,10 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
     const values = choice.values.map((v, i) => (i === index ? value : v));
     // A size missing in the new colour moves to one that exists.
     const v = piece.variants.find((x) => same(x.values, values)) ?? piece.variants.find((x) => x.values[index] === value);
-    setChoice((c) => ({ ...c, values: v?.values ?? values, shot: v?.imageUrl ?? c.shot }));
+    // Another size of the same colour keeps the picture on screen.
+    const shown = picturesFor(piece.shots, v?.values[0] ?? values[0]);
+    const moved = v?.imageUrl && v.imageUrl !== variant?.imageUrl ? v.imageUrl : null;
+    setChoice((c) => ({ ...c, values: v?.values ?? values, shot: moved ?? (shown.some((s) => s.url === c.shot) ? c.shot : v?.imageUrl ?? shown[0]?.url ?? null) }));
   }
 
   function add() {
@@ -282,6 +286,7 @@ function Detail({ p, choice, variant, added, pick, setChoice, add }: {
   pick: (index: number, value: string) => void; setChoice: (f: (c: Choice) => Choice) => void; add: () => void;
 }) {
   const stocked = (index: number, value: string) => p.variants.some((v) => v.stock && v.values.every((x, i) => (i === index ? x === value : p.options[i].size || x === choice.values[i])));
+  const shots = picturesFor(p.shots, choice.values[0]);
   const step = (d: number) => setChoice((c) => ({ ...c, qty: Math.min(99, Math.max(1, c.qty + d)) }));
   return (
     <div className="pc-detail">
@@ -290,9 +295,9 @@ function Detail({ p, choice, variant, added, pick, setChoice, add }: {
         <WishlistButton slug={p.slug} className="pc-save" />
       </div>
       <div className="pc-side pc-up" style={css({ "--d": 1 })}>
-        {p.shots.length > 1 && (
+        {shots.length > 1 && (
           <div className="pc-thumbs" role="group" aria-label="Product pictures">
-            {p.shots.slice(0, 8).map((s, n) => (
+            {shots.slice(0, 8).map((s, n) => (
               <button key={s.url} type="button" aria-pressed={s.url === choice.shot} aria-label={`View ${n + 1}`} onClick={() => setChoice((c) => ({ ...c, shot: s.url }))}>
                 <Image src={s.src} alt="" fill sizes="90px" data-cut={s.cut} />
               </button>
