@@ -27,8 +27,8 @@ async function load(slug: string) {
     where: { slug },
     include: { products: { include: { product: { include: productInclude } } } },
   });
-  if (!category) return null;
   const known = CATS.find((c) => c.slug === slug);
+  if (!category) return known ? { title: known.label, line: known.line, products: [] } : null;
   return {
     title: known?.label ?? category.name,
     line: category.description || known?.line || null,

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import logo from "@/storefront/logo.png";
 import { Icon } from "@/storefront/ui";
-import type { Card } from "./cards";
+import { foreign, type Card } from "./cards";
 
 export type Found = { slug: string; title: string; price: string; kind: string; src: string | null };
 type Links = { title: string; href: string }[];
@@ -24,7 +24,7 @@ export function SideMenu({ cards, brands, help }: { cards: Card[]; brands: Links
   const here = usePathname();
   const list = (l: Links) => l.map((x) => <Link key={x.href} href={x.href}>{x.title}</Link>);
   const total = cards.reduce((n, c) => n + c.count, 0);
-  const rows = [...cards, { slug: "all", label: "Everything", colour: "#141414", count: total, shot: null }];
+  const rows = [...cards, { slug: "all", label: "Everything", colour: "#141414", count: total, menu: null }];
   return (
     <>
       <button type="button" onClick={() => ref.current?.showModal()} aria-label="Menu" aria-haspopup="dialog"><Icon name="menu" /></button>
@@ -37,9 +37,9 @@ export function SideMenu({ cards, brands, help }: { cards: Card[]; brands: Links
           {rows.map((c) => (
             <Link key={c.slug} href={`/category/${c.slug}`} aria-current={here === `/category/${c.slug}` ? "page" : undefined} style={{ "--c": c.colour } as CSSProperties}>
               <b>{c.label}</b>
-              <small>{c.count} {c.count === 1 ? "piece" : "pieces"}</small>
-              <span className="pc-rows-pic">
-                {c.shot ? <Image src={c.shot.src} alt="" fill sizes="120px" /> : <svg viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h24M20 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+              <small>{c.count ? `${c.count} ${c.count === 1 ? "piece" : "pieces"}` : "Coming soon"}</small>
+              <span className="pc-rows-pic" data-whole={c.menu && !c.menu.cut ? true : undefined}>
+                {c.menu ? <Image src={c.menu.src} alt="" fill sizes="180px" unoptimized={foreign(c.menu.src)} /> : <svg viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h24M20 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}
               </span>
             </Link>
           ))}

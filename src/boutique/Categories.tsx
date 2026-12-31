@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { Card } from "./cards";
+import { foreign, type Card } from "./cards";
 import { aim, useLean } from "./hooks";
 
 const css = (v: Record<string, string | number>) => v as CSSProperties;
@@ -101,7 +101,7 @@ export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card
                     >
                       <div className="pc-flat" />
                       {c.photo ? (
-                        <div className="pc-photo" data-cat={c.slug}><Image src={c.photo} alt="" fill sizes="(max-width: 768px) 45vw, max(24vw, 54vh)" loading="eager" fetchPriority="low" draggable={false} /></div>
+                        <div className="pc-photo" data-cat={c.framed ? c.slug : "custom"}><Image src={c.photo} alt="" unoptimized={foreign(c.photo)} fill sizes="(max-width: 768px) 45vw, max(24vw, 54vh)" loading="eager" fetchPriority="low" draggable={false} /></div>
                       ) : !c.count ? (
                         <div className="pc-photo" data-soon><svg viewBox="0 0 66 66" aria-hidden="true"><path d={SIGNS[c.slug]} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
                       ) : (
@@ -116,7 +116,7 @@ export default function Categories({ bar, cards }: { bar: ReactNode; cards: Card
                         <p className="pc-row">{c.count ? <><span>{pieces(c.count)}</span><span className="pc-price">From {c.from}</span></> : <span className="pc-price">Coming soon</span>}</p>
                         {c.count > 0 && <div className="pc-more" aria-hidden="true"><span>View all <svg viewBox="0 0 10 10"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg></span></div>}
                       </div>
-                      {c.count > 0 && <Link href={`/category/${c.slug}`} className="pc-hit" aria-label={`${c.label}, ${pieces(c.count)}`} onFocus={() => { if (!isPhone()) setActive(i); }} />}
+                      <Link href={`/category/${c.slug}`} className="pc-hit" aria-label={`${c.label}, ${c.count ? pieces(c.count) : "coming soon"}`} onFocus={() => { if (!isPhone()) setActive(i); }} />
                     </div>
                   </div>
                 );

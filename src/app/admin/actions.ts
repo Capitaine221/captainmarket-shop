@@ -61,9 +61,15 @@ export async function updateCategory(id: string, formData: FormData) {
   const imageUrl = String(formData.get("imageUrl") ?? "").trim() || null;
   if (!name) throw new Error("Le nom est requis.");
 
-  await prisma.category.update({ where: { id }, data: { name, description, imageUrl } });
+  // Only the categories of the shop's menus have these two fields in their form.
+  const picture = (field: string) => (formData.has(field) ? String(formData.get(field)).trim() || null : undefined);
+
+  await prisma.category.update({
+    where: { id },
+    data: { name, description, imageUrl, homeImageUrl: picture("homeImageUrl"), menuImageUrl: picture("menuImageUrl") },
+  });
   revalidatePath("/admin/categories");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   triggerCatalogRebuild();
   redirect("/admin/categories");
 }
