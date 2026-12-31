@@ -1,21 +1,20 @@
 import type { CSSProperties } from "react";
 
-const HOST = "https://media.uidiscovery.com/captures/motionsites-assets/";
-
 /** The shop's own hero photo, framed once for desktop and once for phones. */
 export const HERO = { src: "/landing/hero-wide.webp", width: 3520, height: 1440 };
 export const HERO_PHONE = { srcSet: "/landing/hero-tall.webp", width: 1200, height: 2133 };
 
-const COLLAGE = { url: `${HOST}c9f73963ce78c379e13c462897c31a9e51fd0ce8.webp`, w: 2048, h: 2048 };
+/** The thumbnail and the three faces of the hero, cut from the category photos. */
+const SMALL = { url: "/landing/small.webp", w: 1020, h: 560 };
 
-type Sheet = typeof COLLAGE;
+type Sheet = typeof SMALL;
 type Shot = { sheet: Sheet; cell: [x: number, y: number, w: number, h: number]; focus: [number, number] };
 
 export const SHOTS = {
-  group: { sheet: COLLAGE, cell: [1036, 1036, 982, 983], focus: [0.5, 0.62] },
-  face1: { sheet: COLLAGE, cell: [1452, 1186, 130, 130], focus: [0.5, 0.5] },
-  face2: { sheet: COLLAGE, cell: [1200, 1146, 135, 135], focus: [0.5, 0.5] },
-  face3: { sheet: COLLAGE, cell: [1690, 1150, 135, 135], focus: [0.5, 0.5] },
+  group: { sheet: SMALL, cell: [0, 0, 840, 560], focus: [0.5, 0.5] },
+  face1: { sheet: SMALL, cell: [840, 0, 180, 180], focus: [0.5, 0.5] },
+  face2: { sheet: SMALL, cell: [840, 180, 180, 180], focus: [0.5, 0.5] },
+  face3: { sheet: SMALL, cell: [840, 360, 180, 180], focus: [0.5, 0.5] },
 } satisfies Record<string, Shot>;
 
 type Box = [w: number, h: number];
