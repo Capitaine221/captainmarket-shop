@@ -65,11 +65,18 @@ export type RawVariant = {
   inventoryQuantity: number;
   imageUrl?: string | null;
 };
+export type Picture = { url: string; option1Value?: string | null };
+/** Pictures to show for a colour (or other first option): its own and the general ones. All of them when none is linked. */
+export function picturesFor<T extends { option1Value?: string | null }>(all: T[], value?: string | null): T[] {
+  if (!value || !all.some((i) => i.option1Value)) return all;
+  const own = all.filter((i) => !i.option1Value || i.option1Value === value);
+  return own.length ? own : all;
+}
 export type RawProduct = {
   id: string;
   slug: string;
   title: string;
-  images: { url: string }[];
+  images: Picture[];
   variants: RawVariant[];
   categories?: { category: { slug: string } }[];
 };

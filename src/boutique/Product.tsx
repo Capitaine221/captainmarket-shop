@@ -65,7 +65,7 @@ export default function Product({ p, external, back, related }: { p: Piece; exte
             {[...p.word].map((ch, n) => <span key={n} style={css({ "--k": n })}>{ch === " " ? "\u00a0" : ch}</span>)}
           </p>
           <div className="pc-pic"><div className="pc-lean">
-            {p.shots.map((s, n) => <Image key={s.url} src={s.src} alt={s === shot ? p.title : ""} fill sizes="(max-width: 768px) 76vw, 560px" draggable={false} data-on={s === shot} data-side={side(p, shot?.url ?? null, n)} data-cut={s.cut} priority={n === 0} />)}
+            {p.shots.map((s, n) => <Image key={s.url} src={s.src} alt={s === shot ? p.title : ""} fill sizes="(max-width: 768px) 76vw, 560px" draggable={false} data-on={s === shot} data-side={side(p, choice, s.url)} data-cut={s.cut} priority={n === 0} />)}
           </div></div>
           <div className="pc-info">
             <h1 className="pc-title" data-long={p.name.length > 30 || undefined}>{p.name}</h1>

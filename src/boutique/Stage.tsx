@@ -228,7 +228,7 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
                         // Other views only load once the product is open.
                         if (n > 0 && !isOpen) return null;
                         const on = isOpen ? s.url === choice.shot : n === 0;
-                        return <Image key={s.url} src={s.src} alt={n === 0 ? p.title : ""} fill sizes="(max-width: 768px) 70vw, 460px" draggable={false} data-on={on} data-side={isOpen ? side(p, choice.shot, n) : undefined} data-cut={s.cut} loading={g <= page + 1 ? "eager" : "lazy"} />;
+                        return <Image key={s.url} src={s.src} alt={n === 0 ? p.title : ""} fill sizes="(max-width: 768px) 70vw, 460px" draggable={false} data-on={on} data-side={isOpen ? side(p, choice, s.url) : undefined} data-cut={s.cut} loading={g <= page + 1 ? "eager" : "lazy"} />;
                       })}
                     </div></div>
                     <div className="pc-info">

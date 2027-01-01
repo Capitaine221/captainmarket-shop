@@ -137,8 +137,14 @@ function parseVariantsFromForm(formData: FormData): VariantInput[] {
   return variants;
 }
 
-function parseImagesFromForm(formData: FormData): string[] {
-  return (formData.getAll("image_url") as string[]).map((u) => u.trim()).filter(Boolean);
+/** Pictures in order. One can be linked to a colour (first option), if a variant still has it. */
+function parseImagesFromForm(formData: FormData, variants: VariantInput[]) {
+  const options = formData.getAll("image_option") as string[];
+  const known = new Set(variants.map((v) => v.option1Value));
+  return (formData.getAll("image_url") as string[])
+    .map((u, i) => ({ url: u.trim(), option1Value: options[i] && known.has(options[i]) ? options[i] : null }))
+    .filter((i) => i.url)
+    .map((i, position) => ({ ...i, position }));
 }
 
 export async function createProduct(formData: FormData) {
@@ -156,7 +162,7 @@ export async function createProduct(formData: FormData) {
   if (existing) slug = `${slug}-${Date.now().toString(36)}`;
 
   const variants = parseVariantsFromForm(formData);
-  const images = parseImagesFromForm(formData);
+  const images = parseImagesFromForm(formData, variants);
 
   await prisma.product.create({
     data: {
@@ -167,7 +173,7 @@ export async function createProduct(formData: FormData) {
       option1Name,
       option2Name,
       variants: { create: variants },
-      images: { create: images.map((url, position) => ({ url, position })) },
+      images: { create: images },
       categories: { create: categoryIds.map((categoryId) => ({ categoryId })) },
     },
   });
@@ -189,7 +195,7 @@ export async function updateProduct(id: string, formData: FormData) {
   const option2Name = String(formData.get("option2Name") ?? "").trim() || null;
 
   const variants = parseVariantsFromForm(formData);
-  const images = parseImagesFromForm(formData);
+  const images = parseImagesFromForm(formData, variants);
 
   // Existing variants are updated in place (not deleted+recreated) so that variant ids referenced
   // by past OrderItems stay valid — deleting an ordered variant hits a foreign key constraint.
@@ -230,7 +236,7 @@ export async function updateProduct(id: string, formData: FormData) {
           option1Name,
           option2Name,
           variants: { create: toCreate },
-          images: { create: images.map((url, position) => ({ url, position })) },
+          images: { create: images },
           categories: { create: categoryIds.map((categoryId) => ({ categoryId })) },
         },
       }),

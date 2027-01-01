@@ -7,5 +7,5 @@ export async function GET(request: Request) {
   const refused = await refuseExtension(request);
   if (refused) return refused;
   const categories = await prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
-  return NextResponse.json({ store: "CaptainMarket", currency: "CAD", categories }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ store: "CaptainMarket", version: 2, currency: "CAD", categories }, { headers: { "Cache-Control": "no-store" } });
 }
