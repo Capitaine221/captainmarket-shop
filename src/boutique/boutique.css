@@ -76,7 +76,9 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 .pc-flat, .pc-radial { position: absolute; inset: 0; pointer-events: none; opacity: 0; } .pc-flat { background: var(--c); transition: opacity .45s; } .is-active > .pc-flat { opacity: 1; }
 .pc-radial { background: radial-gradient(circle at 58% 32%, color-mix(in srgb, var(--c) 80%, #fff) 0%, var(--c) 55%); transition: opacity var(--lay) var(--expo); } .is-expanded .is-open > .pc-radial { opacity: 1; }
 
-.pc-word { position: absolute; z-index: 1; left: calc(122 * var(--s)); top: calc(4.44 * var(--vh)); margin: 0; padding: .06em .05em .24em 0; overflow: hidden; color: #fff; font-weight: 800; font-size: clamp(72px, min(15.5vw, 140vw / var(--len)), 250px); letter-spacing: -.045em; line-height: .8; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .3s; }
+/* The giant word's size (--wf) also follows the height of the window; the text under it starts below its lowest letters (--under). */
+.pc-col { --wf: clamp(72px, min(15.5vw, 140vw / var(--len), 26 * var(--vh)), 250px); --under: calc(4.44 * var(--vh) + 1.05 * var(--wf) + max(4.5 * var(--vh), 26px)); }
+.pc-word { position: absolute; z-index: 1; left: calc(122 * var(--s)); top: calc(4.44 * var(--vh)); margin: 0; padding: .06em .05em .24em 0; overflow: hidden; color: #fff; font-weight: 800; font-size: var(--wf); letter-spacing: -.045em; line-height: .8; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .3s; }
 .pc-word span { display: inline-block; transform: translateY(125%); transition: transform .45s var(--expo); }
 .is-expanded .is-open .pc-word { opacity: 1; transition-duration: .05s; } .is-expanded .is-open .pc-word span { transform: none; transition: transform .8s var(--out) calc(350ms + var(--k) * 35ms); }
 
@@ -106,10 +108,10 @@ html:has(.pc), html:has(.pc) body { background: #E4E4E0; overflow-x: clip; }
 
 /* Open product */
 .pc-extra { max-height: 0; overflow: hidden; visibility: hidden; }
-.is-expanded .is-open .pc-info { left: calc(122 * var(--s)); top: min(54 * var(--vh), 100 * var(--vh) - 400px); width: calc(370 * var(--s)); } .is-details .is-open .pc-info { top: min(50.5 * var(--vh), 100 * var(--vh) - 430px); }
+.is-expanded .is-open .pc-info { left: calc(122 * var(--s)); top: max(var(--under), min(54 * var(--vh), 100 * var(--vh) - 400px)); width: calc(370 * var(--s)); } .is-details .is-open .pc-info { top: max(var(--under), min(50.5 * var(--vh), 100 * var(--vh) - 430px)); }
 .is-expanded .is-open .pc-title { max-width: none; min-height: 0; font-size: calc(40 * var(--s)); } .is-expanded .is-open .pc-title[data-long] { font-size: calc(33 * var(--s)); }
 .is-expanded .is-open .pc-more { max-height: 0; margin-top: 0; opacity: 0; } .is-expanded .is-open .pc-extra { max-height: 420px; padding: 0 4px 6px; margin-inline: -4px; visibility: visible; }
-.pc-desc { max-height: 6.9em; margin: calc(16 * var(--s)) 0 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .5) transparent; font-size: max(17 * var(--s), 13px); line-height: 1.38; white-space: pre-line; color: #fff; }
+.pc-desc { max-height: clamp(2.76em, 100 * var(--vh) - var(--under) - 250px, 6.9em); margin: calc(16 * var(--s)) 0 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .5) transparent; font-size: max(17 * var(--s), 13px); line-height: 1.38; white-space: pre-line; color: #fff; }
 .pc-back { display: inline-flex; align-items: center; gap: calc(12 * var(--s)); min-height: 44px; margin-top: calc(14 * var(--s)); color: #fff; font-size: max(18 * var(--s), 14px); } .pc-back svg { width: 26px; height: 12px; transition: transform .3s var(--out); } .pc-back:hover svg { transform: translateX(-5px); }
 .pc-desc, .pc-back { opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .3s; }
 .is-details .is-open :is(.pc-desc, .pc-back) { opacity: 1; transform: none; pointer-events: auto; transition: opacity .5s var(--out), transform .5s var(--out); } .is-details .is-open .pc-back { transition-delay: 90ms; }

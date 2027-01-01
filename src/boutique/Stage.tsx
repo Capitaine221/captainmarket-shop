@@ -215,12 +215,12 @@ export default function Stage({ title, line, tabs, pieces }: { title: string; li
                     data-i={i}
                     aria-label={p.title}
                     className={`pc-col${i === active ? " is-active" : ""}${isOpen ? " is-open" : ""}`}
-                    style={css({ "--i": k, "--c": isOpen && phase !== "closing" ? tint(p, choice) : p.colour })}
+                    style={css({ "--i": k, "--len": p.word.length, "--c": isOpen && phase !== "closing" ? tint(p, choice) : p.colour })}
                     {...(isOpen ? swipe : undefined)}
                     onPointerEnter={(e) => { if (e.pointerType === "mouse" && open === null && !phone) setActive(i); }}
                   >
                     <div className="pc-flat" /><div className="pc-radial" />
-                    <p className="pc-word" aria-hidden="true" style={css({ "--len": p.word.length })}>
+                    <p className="pc-word" aria-hidden="true">
                       {[...p.word].map((ch, n) => <span key={n} style={css({ "--k": n })}>{ch === " " ? "\u00a0" : ch}</span>)}
                     </p>
                     <div className="pc-pic"><div className="pc-lean">

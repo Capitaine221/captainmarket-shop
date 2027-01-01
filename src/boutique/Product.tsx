@@ -59,9 +59,9 @@ export default function Product({ p, external, back, related }: { p: Piece; exte
   return (
     <div ref={root} className="pp" style={css({ "--c": tint(p, choice) })}>
       <div className="pc-stage pp-hero is-expanded is-details" onPointerMove={onMove} onPointerLeave={() => follow(0, 0)}>
-        <section aria-label={p.title} className="pc-col is-active is-open" style={css({ "--i": 0, "--n": 1 })} {...swipe}>
+        <section aria-label={p.title} className="pc-col is-active is-open" style={css({ "--i": 0, "--n": 1, "--len": p.word.length })} {...swipe}>
           <div className="pc-flat" /><div className="pc-radial" />
-          <p className="pc-word" aria-hidden="true" style={css({ "--len": p.word.length })}>
+          <p className="pc-word" aria-hidden="true">
             {[...p.word].map((ch, n) => <span key={n} style={css({ "--k": n })}>{ch === " " ? "\u00a0" : ch}</span>)}
           </p>
           <div className="pc-pic"><div className="pc-lean">
